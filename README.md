@@ -4,6 +4,10 @@ Umbrella repository for the Oriz tool apps.
 
 Each app is its own Git repository. This repository holds them as Git submodules.
 
+This repository is the `apps/` submodule of the top umbrella `chirag127/oriz-root` (the oriz.in home site,
+with `guides/` = oriz-guides and `kit/` = oriz-kit). Clone everything with
+`git clone --recurse-submodules https://github.com/chirag127/oriz-root.git`.
+
 ## Layout
 
 | Path | What it is |

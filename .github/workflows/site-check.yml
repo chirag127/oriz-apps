@@ -1,0 +1,42 @@
+name: Site check
+
+# Daily check of https://oriz.in. On failure it opens or updates one GitHub
+# issue (label site-check) and sends a Telegram message. A later pass closes
+# the issue. Script: scripts/site-check.ts.
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: site-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Unit tests
+        run: node --test scripts/site-check.test.ts
+
+      - name: Check oriz.in
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Optional: adds the count of new Sentry issues (last 24 h). Never fails the check.
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: node scripts/site-check.ts
