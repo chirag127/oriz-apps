@@ -14,6 +14,9 @@ import {
   sendTelegram,
   parseArgs,
   main,
+  sentryTarget,
+  sentryLine,
+  SENTRY_LIMIT,
   ISSUE_TITLE,
   ISSUE_LABEL,
   HUBS,
@@ -328,4 +331,63 @@ test('main throws when alert secrets are missing on failure', async () => {
     main([], {}, deps),
     /Missing environment variable GITHUB_TOKEN.*Missing environment variable TELEGRAM_BOT_TOKEN/,
   );
+});
+
+test('sentryTarget reads org, project and region from a DSN', () => {
+  assert.deepEqual(sentryTarget('https://abc@o12.ingest.de.sentry.io/34'), {
+    apiBase: 'https://de.sentry.io',
+    org: '12',
+    project: '34',
+  });
+  assert.deepEqual(sentryTarget('https://abc@o12.ingest.sentry.io/34'), {
+    apiBase: 'https://sentry.io',
+    org: '12',
+    project: '34',
+  });
+  assert.equal(sentryTarget('https://abc@self-hosted.example/34'), undefined);
+  assert.equal(sentryTarget('not a url'), undefined);
+});
+
+test('sentryLine is empty without a token and counts new issues with one', async () => {
+  const empty = makeDeps(() => ({ body: '[]' }));
+  assert.equal(await sentryLine({}, empty.deps), '');
+  assert.equal(empty.calls.length, 0);
+
+  const { deps, calls, logs } = makeDeps(() => ({ body: '[{"id":"1"},{"id":"2"}]' }));
+  const line = await sentryLine({ SENTRY_AUTH_TOKEN: 'sntrys_secret', SENTRY_DSN: 'https://k@o7.ingest.de.sentry.io/9' }, deps);
+  assert.equal(line, 'Sentry: 2 new unresolved issue(s) first seen in the last 24 hours.');
+  const url = new URL(calls[0].url);
+  assert.equal(url.origin + url.pathname, 'https://de.sentry.io/api/0/organizations/7/issues/');
+  assert.equal(url.searchParams.get('project'), '9');
+  assert.equal(url.searchParams.get('query'), 'is:unresolved firstSeen:-24h');
+  assert.equal(calls[0].headers.authorization, 'Bearer sntrys_secret');
+  assert.ok(!logs.join('\n').includes('sntrys_secret'));
+});
+
+test('sentryLine shows a capped count and reports API errors without throwing', async () => {
+  const many = JSON.stringify(Array.from({ length: SENTRY_LIMIT }, (_, i) => ({ id: String(i) })));
+  const env = { SENTRY_AUTH_TOKEN: 't', SENTRY_DSN: 'https://k@o7.ingest.sentry.io/9' };
+  assert.match(await sentryLine(env, makeDeps(() => ({ body: many })).deps), /Sentry: 100\+ new/);
+  assert.equal(
+    await sentryLine(env, makeDeps(() => ({ status: 401, body: '{}' })).deps),
+    'Sentry: could not read new issues (Sentry issues API returned HTTP 401).',
+  );
+  assert.match(await sentryLine({ SENTRY_AUTH_TOKEN: 't' }, makeDeps(() => ({})).deps), /SENTRY_DSN is missing/);
+});
+
+test('main adds the Sentry line but keeps exit 0 when Sentry fails', async () => {
+  const gh = githubHandler([]);
+  const { deps, logs } = makeDeps((url, method) => {
+    if (url.startsWith('https://api.github.com')) return gh(url, method);
+    if (url.startsWith('https://sentry.io')) return { status: 500 };
+    return siteHandler()(url);
+  });
+  const env = {
+    GITHUB_TOKEN: 't',
+    GITHUB_REPOSITORY: 'o/r',
+    SENTRY_AUTH_TOKEN: 's',
+    SENTRY_DSN: 'https://k@o7.ingest.sentry.io/9',
+  };
+  assert.equal(await main([], env, deps), 0);
+  assert.ok(logs.some(l => l.startsWith('Sentry: could not read new issues (Sentry issues API returned HTTP 500)')));
 });

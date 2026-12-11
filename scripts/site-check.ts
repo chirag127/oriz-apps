@@ -15,6 +15,8 @@
 //
 // Environment (not needed with --dry-run):
 //   GITHUB_TOKEN, GITHUB_REPOSITORY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+// Optional: SENTRY_AUTH_TOKEN (event:read) and SENTRY_DSN add a line with the
+// count of new Sentry issues from the last 24 hours. It never fails the check.
 // Secrets are only sent in request headers or bodies. They are never logged.
 
 import { appendFileSync } from 'node:fs';
@@ -353,6 +355,65 @@ export async function sendTelegram(text: string, botToken: string, chatId: strin
   }
 }
 
+// Sentry new-issue count. Informational only: it goes into the report and never
+// changes the exit code, so a Sentry outage cannot open the site-check issue.
+export const SENTRY_LIMIT = 100;
+
+export interface SentryTarget {
+  apiBase: string;
+  org: string;
+  project: string;
+}
+
+// Reads the org id, project id and region from a sentry.io DSN:
+// https://<key>@o<org>.ingest[.<region>].sentry.io/<project>. The org issues API
+// accepts the numeric org id, and an EU DSN (ingest.de) uses https://de.sentry.io.
+export function sentryTarget(dsn: string): SentryTarget | undefined {
+  let url: URL;
+  try {
+    url = new URL(dsn.trim());
+  } catch {
+    return undefined;
+  }
+  const match = /^o(\d+)\.ingest(?:\.([a-z]+))?\.sentry\.io$/.exec(url.hostname);
+  const project = url.pathname.replace(/^\/+|\/+$/g, '');
+  if (url.protocol !== 'https:' || !match || !/^\d+$/.test(project)) return undefined;
+  return { apiBase: match[2] ? `https://${match[2]}.sentry.io` : 'https://sentry.io', org: match[1], project };
+}
+
+// Counts unresolved issues first seen in the last 24 hours (at most SENTRY_LIMIT).
+export async function countNewSentryIssues(target: SentryTarget, token: string, deps: Deps): Promise<number> {
+  const params = new URLSearchParams({
+    query: 'is:unresolved firstSeen:-24h',
+    statsPeriod: '24h',
+    project: target.project,
+    limit: String(SENTRY_LIMIT),
+  });
+  const res = await deps.fetch(`${target.apiBase}/api/0/organizations/${target.org}/issues/?${params}`, {
+    headers: { authorization: `Bearer ${token}`, accept: 'application/json', 'user-agent': USER_AGENT },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`Sentry issues API returned HTTP ${res.status}`);
+  const data = (await res.json()) as unknown;
+  if (!Array.isArray(data)) throw new Error('Sentry issues API did not return a list');
+  return data.length;
+}
+
+// Returns one report line, or '' when SENTRY_AUTH_TOKEN is not set.
+export async function sentryLine(env: Env, deps: Deps): Promise<string> {
+  const token = env.SENTRY_AUTH_TOKEN;
+  if (!token) return '';
+  const target = sentryTarget(env.SENTRY_DSN ?? '');
+  if (!target) return 'Sentry: SENTRY_AUTH_TOKEN is set, but SENTRY_DSN is missing or not a sentry.io DSN.';
+  try {
+    const count = await countNewSentryIssues(target, token, deps);
+    const shown = count >= SENTRY_LIMIT ? `${SENTRY_LIMIT}+` : String(count);
+    return `Sentry: ${shown} new unresolved issue(s) first seen in the last 24 hours.`;
+  } catch (err) {
+    return `Sentry: could not read new issues (${err instanceof Error ? err.message : String(err)}).`;
+  }
+}
+
 export interface Options {
   dryRun: boolean;
   base: string;
@@ -392,6 +453,11 @@ export async function main(argv: string[], env: Env, deps: Deps): Promise<number
   const report = formatReport(results, runUrl, new Date().toISOString());
   deps.log(report);
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${report}\n`);
+  const sentry = await sentryLine(env, deps);
+  if (sentry) {
+    deps.log(sentry);
+    if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `\n${sentry}\n`);
+  }
 
   const failing = results.some(r => !r.ok);
   const telegramText = formatTelegram(results, runUrl);
