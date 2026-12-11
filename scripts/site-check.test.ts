@@ -1,5 +1,5 @@
 // Tests for scripts/site-check.ts. Every network call uses a mocked fetch.
-// Run: node --test scripts/
+// Run: node --test scripts/site-check.test.ts
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -29,7 +29,7 @@ jobs:
           node-version: '24'
 
       - name: Unit tests
-        run: node --test scripts/
+        run: node --test scripts/site-check.test.ts
 
       - name: Check oriz.in
         env:
