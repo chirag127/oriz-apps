@@ -1,103 +1,153 @@
 # 01. Stack: chosen tools per job
 
 Status: draft for owner approval. Date: 2026-12-12.
-Source notes: research notes `stack-minimal-code.md` and `ux-pwa.md` (2026-12-12, kept outside the repo).
+Matches Round 7 of the org form (oriz-co org, 18 categories, 11 software hubs).
+Source notes: research notes `stack-minimal-code.md`, `monetization.md`, `hosting-costs.md`
+(2026-12-12, kept outside the repo).
 
-Goal: write as little ORIZ code as possible. Every site is static, runs in the browser,
-costs ₹0 to host and is open source. We reuse libraries and fork open-source projects first.
+Goal: write the minimum ORIZ code. Use libraries and forks directly. No custom styling.
+Good user experience and full features matter most.
 
 ## 1. Rules
 
-1. No server code. Any job that needs a server becomes a guide-and-links page (section 5).
-2. Default look only. shadcn/ui default theme, no custom CSS.
-3. Fork or wrap before writing. A tool is one island that wraps a library.
-4. One shared Copier template set (`oriz-dev-kit`). Leaves copy it and never invent the structure.
-5. Licenses: MIT and Apache-2.0 are preferred. GPL-3.0 and AGPL-3.0 forks are allowed,
-   because ORIZ is public, but the fork keeps the same license and a source link.
-6. Every fact below carries a tag: [VERIFIED], [LIKELY] or [GUESS].
+1. Build only two kinds of things: static builds, or small free-server builds (Hono on a
+   Cloudflare Worker plus Turso). Anything else becomes a guide page (section 6).
+2. Default look only: shadcn/ui default theme. No palettes, no custom CSS.
+3. Fork or wrap before writing. A tool is one React island that wraps a library.
+4. Leaves are independent repos. Parents depend on children through submodules.
+5. Licenses: MIT and Apache-2.0 preferred. GPL-3.0 and AGPL-3.0 forks are allowed because
+   ORIZ is public, but the fork keeps its license and a source link.
+6. Money: ₹0. No card, ever, except own domain renewals, Google Play $25 once and
+   Chrome Web Store $5 once.
+7. Every fact carries a tag: [VERIFIED], [LIKELY] or [GUESS].
 
 ## 2. Chosen stack per job
 
-| Job | Choice | Why | Tag |
-| --- | --- | --- | --- |
-| Site framework | Astro | Static output by default; JS ships only in islands. <https://docs.astro.build/en/concepts/islands/> | [VERIFIED] |
-| App-like fork | Vite SPA | Only when the fork is already Vite (Excalidraw, Omni-Tools). <https://vite.dev/guide/static-deploy> | [VERIFIED] |
-| Interactive UI | shadcn/ui, Base UI base | MIT. CLI v4 supports Base UI, Radix, React Aria. Base UI is the default since July 2026. <https://ui.shadcn.com/docs/cli> | [VERIFIED] |
-| Zero-JS pages | Plain `.astro` with the shadcn theme tokens (Tailwind) | No second UI kit, so one default look (R8). DaisyUI dropped. | [LIKELY] |
-| Docs, guides, hubs | Starlight | MIT, Astro native, Pagefind search, i18n, dark mode. <https://github.com/withastro/starlight> | [VERIFIED] license, [LIKELY] features |
-| Next.js site (rare) | Fumadocs | MIT. Only if a fork is Next.js. <https://github.com/fuma-nama/fumadocs> | [VERIFIED] |
-| Search | Pagefind | Static index built after the site build; loads only needed chunks. <https://pagefind.app/> | [LIKELY] |
-| Command palette | shadcn `Command` (cmdk) on Pagefind | Cmd+K jump across pages with no server. | [LIKELY] |
-| PWA | `@vite-pwa/astro` (vite-plugin-pwa) | Documented Astro path, 2026 release. <https://www.npmjs.com/package/vite-plugin-pwa> | [LIKELY] |
-| Custom service worker | Serwist | Maintained Workbox fork. Only when needed. <https://github.com/serwist/serwist> | [LIKELY] |
-| i18n | Astro i18n routing (`/hi/...`), Starlight i18n | Built in. English first, Hindi for top tools after previews. <https://docs.astro.build/en/guides/internationalization/> | [LIKELY] |
-| Accessibility checks | `@axe-core/playwright` in CI | Per leaf. UI primitives give keyboard and ARIA support. | [LIKELY] |
-| Tests | Vitest (unit), Playwright (smoke) | Common Vite-based defaults. | [LIKELY] |
-| Hosting | GitHub Pages per leaf; `oriz.in` on the existing `oriz-in` assets-only Worker | Free static hosting. GitHub Pages: 1 GB per site, about 100 GB/month soft bandwidth. No new Worker. | [LIKELY] |
-| CI | GitHub Actions reusable workflows in `oriz/.github` | Free runners for public repos. | [LIKELY] |
-| Repo template | Copier | `copier update` pushes template fixes into existing repos. <https://copier.readthedocs.io/en/latest/updating/> | [VERIFIED] |
-
-Astro repo license reads NOASSERTION in the GitHub API; the core package is MIT. [LIKELY]
-No measured bundle-size benchmark between Astro, Next.js export and Vite was found. [VERIFIED: none found]
-
-## 3. The `oriz-dev-kit` template
-
-Copier templates `leaf`, `guide` and `umbrella` live in the `oriz-dev-kit` repo. The existing
-`chirag127/oriz-kit` holds the shared `@chirag127/*` npm packages and is not the template.
-
-- Astro + Starlight + shadcn/ui (Base UI) + Pagefind + `@vite-pwa/astro`.
-- Shared layout: breadcrumbs that follow the umbrella tree, category cards,
-  phone bottom bar (Home, Tools, Search, Guides), system dark mode, 16px base text,
-  visible focus rings. [GUESS, design default]
-- One `src/tool/` island slot. The leaf author fills only this slot and the page text.
-- Scripts: `install`, `lint`, `build`, `test`, `check:static`, `test:smoke`.
-- Caching: precache the app shell and tool JS; cache large WASM at runtime;
-  show a "works offline" badge. [GUESS]
-
-## 4. Libraries and forks per Tools subcategory
-
-License values: [VERIFIED] via `gh api repos/<owner>/<repo>` on 2026-12-11, unless tagged otherwise.
-
-| Tools subcategory | Fork first | Libraries to wrap | License | Notes |
-| --- | --- | --- | --- | --- |
-| calculators | Omni-Tools (iib0011/omni-tools) math tools | plain TS; decimal libs where needed | MIT | Mostly small own islands. Lib choice [GUESS]. |
-| converters | Omni-Tools | unit and format converters inside Omni-Tools | MIT | Units, colors, data formats. |
-| files (PDF) | BentoPDF (alam00000/bentopdf) | pdf.js (mozilla/pdf.js) | AGPL-3.0 / Apache-2.0 | BentoPDF fork stays AGPL. pdf.js for viewing. |
-| files (archives, other) | none chosen | browser libs, to be checked | [GUESS] | Check each license before use. |
-| media (images) | Squoosh (GoogleChromeLabs/squoosh) | its WASM codecs | Apache-2.0 | Compress, resize, convert. |
-| media (audio, video) | none | ffmpeg.wasm (ffmpegwasm/ffmpeg.wasm) | MIT wrapper; core LGPL or GPL | Use the LGPL core build. [LIKELY] Large WASM, runtime cache. |
-| text | Omni-Tools, CyberChef | text recipes from both | MIT / Apache-2.0 | Case, diff, count, clean. |
-| web-dev | Omni-Tools, CyberChef; IT-Tools as copyleft alt | JSON, encoders, formatters | MIT / Apache-2.0 / GPL-3.0 | IT-Tools fork must stay GPL-3.0. |
-| design (whiteboard) | Excalidraw (excalidraw/excalidraw) | Excalidraw package | MIT | Vite SPA fork. |
-| design (diagrams) | draw.io (jgraph/drawio) | none | Apache-2.0 | Static web build. |
-| ai | none | in-browser models only (library to be checked) | [GUESS] | Anything needing hosted models becomes a guide page. |
-| generators | Omni-Tools | QR, password, UUID, lorem | MIT | |
-| productivity | none chosen | small own islands, local storage | [GUESS] | Timers, lists, notes, all local. |
-| security | CyberChef (gchq/CyberChef) | Web Crypto API | Apache-2.0 | Hashing, encoding, encryption. |
-
-Unchecked leads (third-party claims only): nifkit, open-free-tools, SopKit, said to be MIT. [GUESS]
-Read their LICENSE files before any use.
-
-## 5. Guide-and-links pages instead of builds
-
-These jobs need a server, a paid API or a non-open license. ORIZ makes one Starlight page
-each that explains the task and links to the best existing tools.
-
-| Job | Why not built | Link to |
+| Job | Choice | Tag |
 | --- | --- | --- |
-| Full PDF suite with server OCR | Stirling-PDF is open core and needs a server [VERIFIED] | Stirling-PDF, BentoPDF (our fork) |
-| Infinite canvas SDK | tldraw has a custom license [LIKELY] | tldraw, Excalidraw (our fork) |
-| Video AI, large-scale OCR, hosted LLM chat | Heavy compute or paid API | Best free hosted services, reviewed per page |
-| Accounts, sync, databases, email | Need a backend | Free hosted options |
-| Curated tool lists | Already exist | <https://github.com/atomicdjt/awesome-browser-based-tools> |
+| Site framework | Astro, static output by default. <https://docs.astro.build/en/concepts/islands/> | [VERIFIED] |
+| Interactive tools | React islands inside Astro | [VERIFIED] |
+| UI kit | shadcn/ui, default theme, Base UI base (default since July 2026). <https://ui.shadcn.com/docs/cli> | [VERIFIED] |
+| Guides, hubs, blog | Starlight (MIT, Astro native) | [VERIFIED] license, [LIKELY] features |
+| Search | Pagefind, static index after build | [LIKELY] |
+| Command palette | shadcn `Command` on the Pagefind index | [LIKELY] |
+| PWA | `@vite-pwa/astro` (vite-plugin-pwa) | [LIKELY] |
+| App-like fork | Vite SPA, only when the fork is already Vite (Excalidraw, Omni-Tools) | [VERIFIED] |
+| Small server | Hono on Cloudflare Workers | [LIKELY] |
+| Live data | Turso (hosted SQLite), free plan | [LIKELY] |
+| Static data | JSON in GitHub repos, daily GitHub Actions snapshot | [VERIFIED] owner choice |
+| Comments | Giscus on guides, with grievance page | [VERIFIED] owner choice |
+| i18n | Astro and Starlight i18n; English first, Hindi later | [LIKELY] |
+| Tests | Vitest, Playwright smoke, `@axe-core/playwright` | [LIKELY] |
+| CI | GitHub Actions reusable workflows in `oriz-co/.github` | [LIKELY] |
+| Template | Copier templates in `oriz-co/kit` (`leaf`, `guide`, `blog`, `umbrella`) | [VERIFIED] Copier update works |
+| Backup host | Netlify free plan | [LIKELY] |
 
-Each guide page lists: what the job is, when to use which tool, free limits, privacy notes,
-and a link to any ORIZ in-browser alternative.
+Vercel is out: its Hobby plan bans commercial use. [LIKELY]
 
-## 6. Open items before the template is built
+## 3. Hosting and Worker count
 
-1. Confirm the official shadcn Astro install page (<https://ui.shadcn.com/docs/installation/astro>). [GUESS]
-2. Confirm Pagefind Hindi support (<https://pagefind.app/docs/multilingual/>). [GUESS]
-3. Run a preview build of `@vite-pwa/astro` with Astro static output. UNTESTED.
-4. Pick the ffmpeg.wasm core build (LGPL). [LIKELY]
-5. Choose libraries for files (archives), ai and productivity, with license checks.
+One Cloudflare Worker (static assets plus optional Hono routes) per category hub, per blog
+hub and per tools subcategory. Leaves are served by their parent Worker, not their own.
+
+| Group | Workers |
+| --- | --- |
+| Main site (`site`) | 1 |
+| Category hubs | 18 |
+| Tools subcategories | 11 |
+| Blog hubs under `read-blog` (current 16) | 16 |
+| Total planned | 46 of 100 |
+
+The 11 software hubs run inside the `apps` Worker. Server builds run inside their category Worker.
+
+Rule: total must stay under 100 Workers on the free plan. [VERIFIED] limit of 100 Workers per
+account <https://developers.cloudflare.com/workers/platform/limits/>. If a new hub would cross 90,
+merge blog hubs into one Worker first.
+
+Free plan: 100,000 Worker requests a day per account. [VERIFIED] Static asset requests are
+free and unlimited. [VERIFIED] Expected traffic is 3,000 to 10,000 monthly users, well inside.
+
+## 4. Forks and libraries per tools subcategory
+
+Tools live only under `tools`. License values: [VERIFIED] via `gh api` on 2026-12-11
+unless tagged otherwise.
+
+| Tools subcategory | Fork first | Libraries to wrap | License |
+| --- | --- | --- | --- |
+| calculators | Omni-Tools math tools | plain TS, decimal lib [GUESS] | MIT |
+| converters | Omni-Tools | built-in unit and format converters | MIT |
+| files | BentoPDF (PDF) | pdf.js for viewing | AGPL-3.0 / Apache-2.0 |
+| media | Squoosh (images) | ffmpeg.wasm, LGPL core [LIKELY] | Apache-2.0 / MIT + LGPL |
+| text | Omni-Tools, CyberChef | text recipes | MIT / Apache-2.0 |
+| web-dev | Omni-Tools, CyberChef; IT-Tools as copyleft alt | JSON, encoders, formatters | MIT / Apache-2.0 / GPL-3.0 |
+| design | Excalidraw, draw.io | their packages | MIT / Apache-2.0 |
+| ai | none | in-browser models only [GUESS] | check per lib |
+| generators | Omni-Tools | QR, password, UUID, lorem | MIT |
+| productivity | none | small own islands, local storage | own, MIT |
+| security | CyberChef | Web Crypto API | Apache-2.0 |
+
+Unchecked leads: nifkit, open-free-tools, SopKit, said to be MIT. [GUESS] Read their
+LICENSE files first.
+
+## 5. Guide page template
+
+Every topic we do not build gets one long, original Starlight guide page.
+
+Sections, in this order:
+
+1. Title and a one-line answer to the main question.
+2. Short summary box: best pick, best free pick, best for beginners.
+3. Comparison table: name, price, free limits, platforms, privacy, our verdict.
+4. One short section per option: what it is, pros, cons, who should use it.
+5. How to choose: 3 to 6 plain steps.
+6. ORIZ alternative, if we have a tool, with a link.
+7. FAQ: 5 to 10 real questions, marked up as FAQ data.
+8. Sources and last-checked date.
+9. Affiliate disclosure (top of page, short) and author line.
+
+Rules: original words only, no copied reviews, no fake ratings, date every price.
+
+## 6. Earning layout on a guide page
+
+| Place | What goes there |
+| --- | --- |
+| Top, under the title | Affiliate disclosure line |
+| After the summary box | One in-content ad unit |
+| Inside the comparison table | Affiliate links on product names (`rel="sponsored nofollow"`) |
+| Middle of the page | One in-content ad unit |
+| After the FAQ | Donation box (Ko-fi, GitHub Sponsors) |
+| Sidebar (desktop only) | One sticky ad unit |
+
+Earning sources: AdSense, then fallback ad networks; Cuelinks, EarnKaro, Amazon Associates
+India; software and hosting affiliates; broker referrals with a clear disclosure; donations.
+Keep at most 3 ad units per page, and no ads on tool work areas. [GUESS, UX default]
+Ads and affiliate scripts load only after the main content, so tools stay fast.
+
+## 7. Ad approval checklist
+
+Before applying to AdSense:
+
+- [ ] Own domain `oriz.in`, with HTTPS.
+- [ ] At least 20 to 30 long original guide pages live. [GUESS, common advice]
+- [ ] About, Contact, Privacy Policy, Terms, Disclaimer, Affiliate Disclosure and Grievance
+      pages (grievance@oriz.in).
+- [ ] Clear navigation, sitemap.xml, robots.txt, no broken links.
+- [ ] No empty or "coming soon" pages indexed (use `noindex` on stubs).
+- [ ] No copied or thin AI text; each page has a real author line and date.
+- [ ] Cookie and consent banner for EU users (Google certified CMP). [LIKELY] required
+- [ ] Site indexed in Google Search Console.
+- [ ] `ads.txt` at the root.
+- [ ] Pages pass Lighthouse and phone layout checks.
+
+Fallback order if AdSense says no or is slow: Ezoic, Media.net, Adsterra, PropellerAds.
+[GUESS] Check each network's current rules and minimum traffic before signing up.
+Payout notes: AdSense threshold $100. [VERIFIED] <https://support.google.com/adsense/answer/1709871>
+Cuelinks Rs 500 and EarnKaro Rs 10 minimum payout. [GUESS]
+
+## 8. Open items
+
+1. Fix the final blog hub count in `taxonomy.yaml`.
+2. Confirm the shadcn Astro install page. [GUESS]
+3. Test `@vite-pwa/astro` in a preview build. UNTESTED.
+4. Pick libraries for ai and productivity with license checks.
+5. Confirm fallback ad networks accept new Indian sites at our traffic.

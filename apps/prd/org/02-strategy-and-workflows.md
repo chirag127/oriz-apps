@@ -1,175 +1,200 @@
-# 02. Build strategy and workflow plan
+# 02. Strategy and workflows
 
-Status: draft for owner approval. Date: 2026-12-12.
-Scope: how the ORIZ repo tree gets built by agents, in what order, with what gates.
-Sources: research notes `agent-orchestration.md`, `github-org.md`, `stack-minimal-code.md`, `ux-pwa.md` (2026-12-12, kept outside the repo), and PRD v2 in `../`.
+Status: draft for owner approval. Date: 2026-12-12. Matches Round 7 (org form d304b8e1).
+Scope: how agents build the oriz-co repo tree, in what order, with which gates, and how fast.
 
-## 1. Strategy decision
+## 1. Strategy
 
 Options compared:
 
 | Option | Pros | Cons |
 | --- | --- | --- |
-| Top-down only | Tree and names fixed early | Parents point at empty leaves; template bugs found late |
-| Bottom-up only | Real code first | No shared contract; leaves drift apart |
-| Hybrid (recommended) | Contract fixed first, real leaves prove it, parents are cheap at the end | Two passes over the tree |
-| Backtracking search | Explores options | Wasteful at fleet scale; no gain for known shapes |
+| Top-down only | Names and tree fixed early | Parents point at empty leaves. Template bugs show up late. |
+| Bottom-up only | Real code first | No shared contract. Leaves drift apart. |
+| Hybrid (recommended) | Contract first, previews prove it, parents are cheap at the end | Two passes over the tree |
 
 Recommendation: hybrid. [LIKELY]
 
-1. Top-down skeleton. Fix the contract first: `taxonomy.yaml`, naming, templates, CI, license, README shape, `oriz.json` schema. Create umbrella repos as empty shells with an index page.
-2. Bottom-up build. Build leaves in waves. Parents only bump submodule pointers and regenerate their index page.
-3. Backtracking is per repo, never per tree. Use `git revert` on that repo. Never rewrite history. If many repos in a wave fail for the same reason, the template is wrong: stop the wave, fix the template, run `copier update` on the affected repos, and re-run only the failed leaves. A revert does not undo a deploy, so redeploy after the revert. [LIKELY]
+1. Top-down contract: `taxonomy.yaml`, names, templates, CI, license, README shape.
+2. Previews: 5 real pages prove the templates. The owner approves them.
+3. Bottom-up mass build: leaves first, then parents. Leaves are independent. Parents depend on children: they only add submodule pointers and an index page.
+4. Backtracking is per repo, never per tree (section 9).
 
 ## 2. Fixed rules for every phase
 
-- Agents never invent repo structure. Copier generates it. Agents write only the tool code and content. [VERIFIED copier update: https://copier.readthedocs.io/en/latest/updating/]
-- Agents never create repos. One throttled queue does it (section 6).
-- Fork or wrap a library first. Own code is the last option.
-- Anything that needs a server becomes a guide page with links. No server code.
+- Minimum code. Use libraries and ready components first (shadcn/ui defaults, Starlight, Pagefind, vite-pwa). No custom styling or palettes.
+- Stack: Astro, tools as React islands, shadcn/ui, Starlight for guides and docs, Pagefind search, vite-pwa.
+- Build rule: a page is either static, or a small free-server build (Hono Worker plus Turso). Anything else becomes a long guide page: original text, comparisons, FAQ, affiliate links with disclosure, ad slots.
+- Every tool lives only under `tools`, in one of 11 subcategories: calculators, converters, files, media, text, web-dev, design, ai, generators, productivity, security.
+- Agents never invent repo structure. Copier templates generate it. Agents write only tool code and content. [VERIFIED copier update: https://copier.readthedocs.io/en/latest/updating/]
+- Agents never create repos. One throttled queue does that (section 7).
+- One manifest, `site/manifest.json`, holds every planned repo and its status: `planned`, `created`, `built`, `green`, `failed`, `guide`. Every run reads it first, so any run can resume after a crash.
+- Money: no card ever. Only allowed fees: own domain renewals, Google Play $25 once, Chrome Web Store $5 once.
+- Public repos hold no family data, no shop data, no personal data, no secrets and no work names.
 - Deleting a repo is irreversible. It always needs the owner.
-- One JSON manifest (`oriz-root/manifest.json`) holds each planned repo and its status: `planned`, `created`, `built`, `green`, `failed`, `guide`. The pipeline reads it on start, so it can resume after any crash.
 
-## 3. Phases
+## 3. Worker count
+
+Rule from Round 7: one Cloudflare Worker per category hub, per blog hub, and per tools subcategory. Free plan limit: 100 Workers per account. [VERIFIED https://developers.cloudflare.com/workers/platform/limits/]
+
+| Group | Workers | Note |
+| --- | --- | --- |
+| Main site (`site`, oriz.in home and router) | 1 | Routes paths to the other Workers |
+| Category hubs (read, watch, play, learn, tools, apps, find, shop, social, money, health, work, civic, causes, travel, home, tech, personal) | 18 | One each |
+| Tools subcategories | 11 | One each |
+| Blog hubs under `read-blog` | 16 | Current hubs; final number from `taxonomy.yaml` [LIKELY] |
+| Total | 46 | Limit 100. Headroom 54. Server builds run inside their category Worker. |
+
+Rules:
+
+- The 11 software hubs (web, mobile, desktop, extensions, cli, packages, mcp, bots, games, datasets, system) are repos under `apps` (`apps-web` and so on) served by the `apps` Worker. They get no Worker of their own unless the owner says so.
+- A new Worker needs a row in this table first. Hard stop at 90 Workers: above that, merge, and tell the owner.
+- Each Worker stays under 20,000 static files per version. [VERIFIED same page] Static asset requests are free and unlimited. [VERIFIED https://developers.cloudflare.com/workers/platform/pricing/]
+
+## 4. Phases and exact workflows
 
 ### Phase 0. Plan approval (owner gate A)
 
-- Input: this PRD set.
-- Work: none by agents beyond review fixes.
-- Gate A: the owner approves the PRD, the taxonomy and this workflow plan.
+- Input: this PRD set and a draft `taxonomy.yaml`.
+- Workflow: none. Only review fixes.
+- Gate A: the owner approves the PRD, the taxonomy, the Worker table and this plan.
 
-### Phase 1. Contract and skeleton (top-down)
+### Phase 1. Org, transfer and contract
 
-Work:
+Workflow W1 (about 30 to 40 agents, one per item plus one skeptic each):
 
-- Create the org (name to check, see `github-org.md`) and the `.github` repo with profile README, community files and reusable CI workflows. [VERIFIED for inherited defaults]
-- Write `taxonomy.yaml`: every category, subcategory and sub-subcategory, and for each leaf a type: `tool`, `site`, `pwa`, `extension`, `userscript`, `cli`, `package`, `dataset` or `guide`.
-- Write 3 Copier templates in the `oriz-dev-kit` repo: `leaf` (Astro + shadcn/ui island), `guide` (Starlight links page), `umbrella` (submodules + index page).
-- Write the `oriz.json` schema and the leaf CI: install, lint, build, unit test, static-export check, Playwright smoke test, axe check.
+1. Owner check: the `oriz-co` org exists and the owner is admin. [LIKELY done in Round 7]
+2. Transfer plan (`00-org-prd.md` section 6): each `chirag127/oriz-*` repo moves to `oriz-co` and drops the `oriz-` prefix, for example `chirag127/oriz-root` becomes `oriz-co/site`. GitHub redirects old URLs after a transfer and after a rename. [LIKELY https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository]
+   - Scan each repo before transfer: `betterleaks`, work names, family and shop data. Private repos (the shop app) do not move to the public tree.
+   - Transfer one repo at a time through the queue. Then update submodule URLs in `site` and every umbrella.
+   - Never reuse an old repo name on `chirag127`, or the redirect breaks. [LIKELY]
+3. Create the `.github` repo: profile README, community files, reusable CI workflows.
+4. Write `taxonomy.yaml`: 18 categories, their subcategories and sub-subcategories, the 11 tools subcategories, the 11 software hubs. Each leaf gets a type from rule R1: `build`, `server-build`, `guide` or `later`.
+5. Write 4 Copier templates in the `kit` repo: `leaf` (Astro plus React island), `guide` (Starlight long guide), `blog` (Astro blog hub), `umbrella` (submodules plus index page).
+6. Leaf CI: install, lint, build, unit test, Playwright smoke test, axe check, license check, secret scan.
 
-Agents: 1 workflow, about 20 to 40 agents (one per template file group, one per taxonomy top category, one skeptic per output). [GUESS]
-Done check: each template generates a repo that passes its own CI from a clean clone.
+Done check: each template makes a repo that passes its own CI from a clean clone.
 
-### Phase 2. Pilot (owner gate B: previews)
+### Phase 2. Previews (owner gate B)
 
-Work: build 3 to 5 typical leaves from the templates:
+Workflow W2 (about 15 to 25 agents: builder, skeptic, fixer per preview). Five previews:
 
-1. A calculator: `oriz-tools-calculators-finance` (own small code, shadcn form).
-2. A fork wrap: `oriz-tools-text` (Omni-Tools, MIT).
-3. A heavy WASM tool: `oriz-tools-media-image` (Squoosh, Apache-2.0).
-4. A guide: `oriz-read-guides` (Starlight, "best tools" links).
-5. One odd case: a userscript or extension for one pilot tool (optional).
+1. Site home (`site`): category grid from `taxonomy.yaml`, search, install as PWA.
+2. Tools hub with calculators (`tools`, `tools-calculators`).
+3. One Astro blog hub (`read-blog-<hub>`).
+4. One guide page: long guide with comparison table, FAQ, affiliate links with disclosure, ad slots.
+5. PDF tools (`tools-files`), from a library, client side only.
 
-Agents: 1 workflow, about 15 to 25 agents (builder, skeptic, fixer per leaf). [GUESS]
-Done check: each pilot is deployed to a free GitHub Pages preview URL, passes CI, works offline where it claims to, and passes axe.
-Gate B: the owner opens each preview and approves the look and the template. Fixes go into the templates, not into single repos.
+Each preview deploys to a free workers.dev URL. Each passes CI, axe, and works offline where it claims to.
+Gate B: the owner opens each URL and approves. Fixes go into the templates, not into single repos.
 
 ### Phase 3. Umbrella shells
 
-Work: the queue creates umbrella repos from the `umbrella` template, top level first, then nested levels. Only umbrellas with a child in the current tier (W1, W2, W3 in `00-org-prd.md`) are created; the rest stay in `taxonomy.yaml` until their tier starts. Each gets an index page from `taxonomy.yaml`.
-Agents: none for creation (script). 1 small workflow to check index pages, one agent per top category. [GUESS]
-Done check: every umbrella in `taxonomy.yaml` exists, has topics, and its index page builds.
+- Script, not agents: the queue creates umbrella repos from the `umbrella` template. Levels 1 and 2 now; level 3 when it gets its first page.
+- Workflow W3 (one agent per category, 18 agents, plus skeptics): check index pages and topics.
+- Done check: every umbrella in `taxonomy.yaml` exists, has topics, and its index page builds.
 
-### Phase 4. Leaf waves (bottom-up)
+### Phase 4. Mass build (fastest safe plan, section 6)
 
-Work, per wave:
+Per leaf, inside one wave workflow:
 
-1. Queue creates the wave's repos from the right template.
-2. One builder agent per leaf writes the tool or guide.
-3. One skeptic agent per leaf checks the result against the leaf brief.
-4. At most one fix round per leaf.
-5. CI must be green. Status goes to `green` or `failed` in the manifest.
-6. Parent umbrellas bump submodule pointers.
+1. The queue has already created the repo from the right template.
+2. One builder agent writes the tool or guide.
+3. One skeptic agent checks it against the leaf brief.
+4. At most one fix round.
+5. CI must be green. The manifest gets `green` or `failed`.
+6. A script bumps parent submodule pointers after the wave.
 
-Wave size: 20 to 50 leaves. [LIKELY] W1, W2, W3 are priority tiers; each tier runs as several waves.
-Order: Tools first (highest value, most reuse of forks), then guide pages, then other categories.
-Wave gate: 90 percent or more green to start the next wave. Below that, stop and treat it as a template bug (section 1, point 3). [GUESS on the threshold]
-Owner gate C: the owner sees a short report after waves 1 and 2, then every 5 waves. The owner can stop at any gate.
+Order: tools subcategories first (highest value, most library reuse), then guide pages, then other categories, then software hubs.
 
 ### Phase 5. Aggregate
 
-Work: `oriz-root` bumps all umbrella pointers, builds `catalog.json` and the site map, and runs the full Pagefind index.
-Done check: catalog count equals the leaf count in `taxonomy.yaml` minus `planned` rows. No leaf imports a parent path.
+- `site` bumps all umbrella pointers, builds `catalog.json` and the sitemap, and runs the Pagefind index.
+- Done check: catalog count equals the manifest leaf count minus `planned` rows. No leaf imports a parent path.
 
-### Phase 6. Upkeep
+### Phase 6. Ad approval and earning
 
-- Template fixes reach all repos with `copier update`, in batches through the same queue.
-- A weekly job re-runs CI on all leaves and opens an issue on any failure.
-- Dead link check on guide pages, weekly.
+- Ad approval plan: apply to AdSense once the site has enough original guide pages, plus privacy, about, contact, disclosure and grievance pages. [LIKELY AdSense wants original content and clear navigation]
+- While AdSense is pending or refused, use fallback ad networks that need no card. Affiliates: Cuelinks, EarnKaro, Amazon, software and hosting programs, broker referrals with disclosure, donations.
+- Guide pages are written for approval: original text, no thin pages, no copied text.
 
-## 4. Counts
+### Phase 7. Upkeep
 
-The final counts come from `taxonomy.yaml` in Phase 1. Planning numbers: [GUESS]
+- Template fixes reach repos with `copier update`, in batches through the queue.
+- Weekly CI re-run on all leaves. Any failure opens an issue.
+- Weekly dead-link check on guide pages.
 
-| Item | Planning count |
-| --- | --- |
-| Top-level umbrellas | 15 to 25 |
-| Nested umbrellas (level 2 and 3) | 150 to 300 |
-| Leaf repos (tools, sites, guides) | 800 to 1,500 |
-| Waves at 40 leaves | 20 to 40 |
-| Agents per wave (builder + skeptic + fixer) | about 100 to 130 |
-| Agents in total, all phases | about 2,500 to 5,000 |
-
-"Thousands of agents" means many sequential workflows, not thousands at once.
-
-## 5. Agent and proxy limits
-
-Workspace limits (from `C:/ws/AGENTS.md`):
-
-- 256 subagents and 256 workflow agents at once.
-- About 900 agents per workflow. Nesting depth 5. One `workflow()` level.
-- Results are deduped in code, then tree-merged in batches of at most 60,000 characters (later levels 15,000), at most 4 levels.
-- An agent idle 15 minutes or more is stuck: stop it, fix the input, resume.
-- A `null` result after an API error: retry up to 2 more times, then log it.
-- All agents ask the proxy for the `default` alias. Never a raw model ID.
-
-Plan: one workflow per wave (about 100 to 130 agents at 40 leaves). Run at most 1 wave at a time by default. Two waves may overlap only if their combined live agents stay under 256, for example 2 waves of 30 leaves (about 100 agents each). [GUESS]
-
-## 6. GitHub throughput
-
-Limits: about 80 content-creating requests per minute, 500 per hour, 100 concurrent requests, 5,000 REST requests per hour per user. [VERIFIED https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api]
-
-Queue rules:
-
-- One process creates repos, sets topics and pushes the first commit. Agents only push to repos that already exist.
-- At most 1 repo every 15 seconds (240 per hour), under the 500 per hour limit. [LIKELY]
-- Honor `Retry-After` and back off on secondary limit errors.
-- Skip repos that already exist, so re-runs are safe.
-- At about 50 repos per hour with pushes included, 1,500 leaves take about 30 hours of queue time, spread across waves. [GUESS]
-
-Hosting limits: GitHub Pages 1 GB per site, soft 100 GB per month bandwidth, 10 builds per hour; deploy with an Actions workflow. [LIKELY] Leaves use GitHub Pages only. `oriz.in` stays on the existing `oriz-in` assets-only Worker; no new Worker, route or cron (PRD v2 `../05-roadmap.md`).
-
-## 7. Gates per leaf (required checks on `main`)
-
-1. Install with a lockfile.
-2. Lint.
-3. Build to static output. No server routes.
-4. Unit tests.
-5. Playwright smoke test of the main action.
-6. axe accessibility check.
-7. License check: the fork's license is kept; copyleft forks stay under the same license.
-8. Secret scan (`betterleaks`) and work-name scan before the first public push.
-
-## 8. Owner approval points
+## 5. Gates
 
 | Gate | When | Owner sees |
 | --- | --- | --- |
-| A | Before any repo exists | This PRD set and `taxonomy.yaml` draft |
-| B | After the pilot | 3 to 5 preview URLs |
-| C | After waves 1 and 2, then every 5 waves | Green rate, failures, sample URLs |
-| Any delete | Any time | The repo name and reason |
+| A, plan | Before any new repo | PRD set, `taxonomy.yaml`, Worker table |
+| B, previews | After Phase 2 | 5 preview URLs |
+| C, progress | After waves 1 and 2, then every 5 waves | Green rate, failures, sample URLs |
+| Any delete | Any time | Repo name and reason |
 
-## 9. Done checks for the whole program
+Wave gate (automatic): 90 percent or more green to start the next wave. Below that, stop: treat it as a template bug. [GUESS on the threshold]
 
-- Every row in the manifest is `green` or `guide`, or has an open issue.
-- Every leaf builds from a clean clone of itself only.
-- `oriz-root` catalog count matches the manifest.
-- All repos are public, MIT or the inherited fork license, with no secrets and no work names.
-- The org profile README shows the full taxonomy map and 6 pinned repos.
+Per-leaf required checks on `main`: lockfile install, lint, static build (or Hono Worker build), unit tests, Playwright smoke test, axe, license check, `betterleaks` plus work-name scan before the first public push.
+
+## 6. Fastest safe mass build
+
+Real limits:
+
+| Limit | Value | Source |
+| --- | --- | --- |
+| Agents at once | 256 | Workspace rule |
+| Agents per workflow | 1,000 hard cap; plan for 900 | Workspace rule |
+| Nesting | depth 5, one `workflow()` level | Workspace rule |
+| GitHub content creation | about 80 per minute, 500 per hour, 100 concurrent | [VERIFIED https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api] |
+| GitHub REST | 5,000 per hour per user | [VERIFIED same page] |
+| Proxy | shared rate limit at `127.0.0.1:8787` | [GUESS] measure before wave 1 |
+
+Plan:
+
+1. Decouple repo creation from building. The queue creates repos ahead of the agents: 1 repo every 10 seconds (360 per hour), under 500 per hour. It honors `Retry-After` and skips repos that exist. [LIKELY]
+2. Pre-create the next wave's repos while the current wave builds. Agents never wait on GitHub.
+3. Wave size: about 80 leaves. Builder plus skeptic plus fix is about 2.5 agents per leaf, so about 200 live agents. That stays under 256 with room for retries. [GUESS]
+4. One workflow holds up to 4 waves in sequence (about 800 agents), under the 900 cap. Then start a new workflow that resumes from the manifest.
+5. Pushes: about 3 to 5 content requests per leaf. 80 leaves times 5 is 400 per wave. Spread over the wave, this stays under 500 per hour if a wave takes about 1 hour. If GitHub returns a secondary limit error, the queue slows down and agents wait. [GUESS]
+6. Proxy: if many agents fail with rate errors, cut wave size in half for the next wave. Never restart the proxy.
+7. Rough speed: about 80 leaves per hour at best. 1,000 leaves take about 12 to 15 hours of wall time. [GUESS]
+
+This is safe because each leaf is independent, each status lives in the manifest, and a bad wave stops before the next one starts.
+
+## 7. Counts (planning)
+
+Final numbers come from `taxonomy.yaml`. [GUESS]
+
+| Item | Planning count |
+| --- | --- |
+| Category umbrellas | 18 |
+| Nested umbrellas (levels 2 and 3) | 150 to 300 |
+| Leaf repos | 800 to 1,500 |
+| Waves at 80 leaves | 10 to 19 |
+| Workflows at 4 waves each | 3 to 5 |
+| Workers | 46 (section 3) |
+
+## 8. Agent rules
+
+- Every agent asks the proxy for the `default` alias, never a raw model ID.
+- Results are deduped in code, then tree-merged in batches of at most 60,000 characters (later 15,000), at most 4 levels.
+- Idle 15 minutes or more means stuck: stop it, fix the input, resume.
+- A `null` result after an API error: retry up to 2 more times, then log it.
+- Each agent owns one repo. No two agents write the same repo.
+
+## 9. Backtracking
+
+- One repo per agent task. A bad repo is reverted alone with `git revert`. No history rewrites, no force-push.
+- A revert does not undo a deploy or a published package. Redeploy after the revert.
+- Many failures with one cause means the template is wrong: stop the wave, fix the template, run `copier update` on the affected repos, re-run only `failed` rows.
+- A wrong taxonomy branch: mark its rows `planned` again and archive the repos. Delete only with owner approval.
+- A failed transfer: the repo stays on `chirag127` and its old URL still works. Retry it alone.
 
 ## 10. Open items
 
-- Org name availability. [GUESS]
-- Final taxonomy counts. [GUESS]
+- Exact blog hub count. [LIKELY 16]
 - Wave green threshold of 90 percent. [GUESS]
-- Pagefind Hindi stemming and vite-plugin-pwa with Astro static output, still unchecked (`ux-pwa.md`).
+- Proxy rate number for wave sizing. [GUESS until measured]
+- Which fallback ad networks accept a new site with no card. [GUESS] Research before Phase 6.
+- Pagefind Hindi stemming and vite-pwa with Astro static output. Not yet checked.
