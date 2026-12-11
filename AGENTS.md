@@ -1,6 +1,8 @@
 # oriz-apps: agent instructions
 
 Umbrella repository for the Oriz tool apps. Read `okf/index.md` first.
+It is the `apps/` submodule of the top umbrella `chirag127/oriz-root` (oriz.in home site; `guides/` = oriz-guides,
+`kit/` = oriz-kit). Bump this pointer in oriz-root after pushing here.
 
 ## Layout
 
