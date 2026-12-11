@@ -1,276 +1,248 @@
-# oriz.in PRD 00: overview
+# oriz.in PRD 00: overview (v2)
 
-Draft for owner review. Written 2026-12-11. Source of truth for scope: `../plan.md`.
-This file is in a public repo. It holds no private data and no secrets.
+Draft v2 for owner review. Written 2026-12-12. Replaces v1 of 2026-12-11.
+This file is in a public repo. It holds no private data, no secrets and no work names.
 
-Tags: `[VERIFIED]` checked on an official page or in repo files. `[LIKELY]` from a search summary or one source. `[GUESS]` planner judgment.
+Tags: `[VERIFIED]` checked on an official page. `[LIKELY]` from a search summary or one source. `[GUESS]` planner judgment.
 
-This file owns three canonical lists. Other PRD files point here and do not restate them:
+This file owns four canonical items. Other PRD files point here and do not restate them:
 
-- Section 7.1: site pages and their paths.
-- Section 7.2: the URL scheme.
-- Section 10: the merged category and subcategory table.
+- Section 6: the money rules.
+- Section 9: the glossary.
+- Section 10: the master category tree (the single source of truth for names).
+- Section 11: the URL scheme.
 
 ## 1. Vision
 
-oriz.in is one family of free, open-source websites for India.
-It covers 16 standard website categories, plus site pages on every site.
-Each category keeps the normal meaning of its website type, based on what the visitor does.
-Every site is fast on a cheap phone, works offline as a PWA, and costs ₹0 to run.
+oriz.in is the one home for everything the owner builds.
+Every repo (website, web app, Android or Flutter app, desktop app, extension, userscript, CLI, MCP server, package, dataset, bot or guide) gets a proper page on oriz.in, under its category.
+Repos nest as Git submodules by category. Each leaf repo builds and runs on its own. The top repo (`oriz-root`) gathers them all.
+Running the site costs the owner ₹0. Users may pay for optional extras.
 
 ## 2. Goals
 
-| # | Goal | Done when | CI check |
+| # | Goal | Done when | Check |
 | --- | --- | --- | --- |
-| G1 | One clear structure | 16 categories, each with 3 to 5 merged subcategories, live at `/<category>/` | Nav JSON test: 16 categories, 3 to 5 subs each |
-| G2 | Phone first | Every page passes a 360 px wide layout check with no side scroll | Playwright check at 360 px |
-| G3 | Installable | Every site has a Serwist service worker and a web manifest | Manifest and service worker check |
-| G4 | ₹0 to run | No card on file anywhere; every service is on a free plan | Monthly manual limit review (no CI) |
-| G5 | Portable | Every outside service sits behind a swappable adapter in the shared kit | Lint: no vendor SDK import outside kit `adapters/` |
-| G6 | Reuse | Forks of open-source projects with commercial-use licenses where they fit | License check script: each fork's `LICENSE` is MIT, Apache-2.0, BSD or ISC; GPL and AGPL fail |
-| G7 | Earn a little | Ads, labeled affiliate links and voluntary donations cover effort, not costs | Affiliate label lint (`rel="sponsored"` needs a visible label) and ad placement test (no ad within 150 px of a control) |
-| G8 | Findable | Build-time sitemaps, Search Console, Bing and IndexNow on every site | Sitemap schema check on each `out/`; IndexNow job in the deploy workflow must pass |
-| G9 | Safe | Legal guardrails for money, health, civic and comments pages are met | Banned-word lint, notice tests (PRD 04) |
+| G1 | One clear tree | The tree in section 10 lives in one JSON file, and every page has one main category plus up to 5 tags | Schema test on the tree JSON |
+| G2 | Every repo listed | Every repo with an `oriz.json` has a page at `/<hub>/<sub>/<slug>/` (section 11) | CI compares the submodule list to the catalog |
+| G3 | Leaves stand alone | Every leaf builds with no parent repo present | CI builds each leaf in a clean checkout |
+| G4 | ₹0 to run | No card on file and no bill, for any service | Monthly limit review |
+| G5 | Fast on cheap phones | Mobile LCP under 2.5 s, INP under 200 ms, CLS under 0.1 | Search Console and CI Lighthouse |
+| G6 | Findable | Sitemap index, IndexNow, Search Console and Bing on every deploy | Sitemap check and IndexNow job |
+| G7 | Portable | All output is static files plus a portable API, so a paid host later is a host swap | Lint: no vendor SDK outside kit adapters |
+| G8 | Earn | Tips, ads, affiliates and optional paid plans, through gateways with per-sale fees only | Affiliate label lint, paywall test |
+| G9 | Safe | Legal notices for money, health, civic and paid pages; no private data in public repos | Notice tests and private-data scan |
 
 ## 3. Non-goals
 
-- No paid plan, trial, card, or domain purchase. Ever, unless the owner changes the rule.
-- No payment gateway or checkout in phase 1 to 3. Buying happens on partner sites.
-- No open classifieds or user posting of listings (abuse and IT Rules duties).
-- No copied news headlines. News is a link-only publisher directory.
-- No live weather, no scraping of IRCTC or other sites that forbid it.
-- No investment advice, buy or sell calls, signals or return promises (SEBI).
-- No diagnosis or treatment advice on health pages.
-- No look-alike government pages: no emblems, no official styling.
-- No server rendering by default. A server build only for an app that needs it.
-- No native mobile apps in the app stores. PWAs only.
-- No second framework now. Astro is revisited only if a site passes 15,000 files.
+- No new domain purchases. The owner keeps the 3 domains already owned.
+- No service that needs a card or can bill the owner. See section 6.
+- No monorepo. It breaks the rule that leaves stay independent.
+- No new Next.js projects once the Astro pilot passes (05-roadmap phase 2). If the pilot fails, content stays on Next.js and Workers split by hub.
+- No Apple App Store for now (US$99 per year) `[VERIFIED]` https://developer.apple.com/support/enrollment/ . iOS users get the PWA.
+- No Adult, Gambling or Regional hubs.
+- No copied news, no scraping of sites that forbid it.
+- No investment calls, no diagnosis or treatment advice, no look-alike government pages.
+- No family, shop, personal or work data in any public repo.
 
 ## 4. Audience
 
 | Item | Value |
 | --- | --- |
-| Country | India first; English now, Hindi and other Indian languages later |
-| Device | Most Indian web visits are on phones. Planning assumption, no public source checked yet `[GUESS]` |
-| Network | Assume slow and patchy mobile data; pages must work offline after one visit |
-| Scale | About 3,000 to 10,000 monthly users in total (planning estimate, not measured) `[GUESS]` |
-| Main users | Students, job seekers, salaried people doing tax and money tasks, small business owners, curious readers |
-| Needs | Quick single tasks, plain explanations, official links, no sign-in for basic use |
+| Country | India first; English now, Indian languages later |
+| Device | Mostly phones on slow data `[GUESS]` |
+| Main users | Students, job seekers, people doing tax and money tasks, small business owners, developers, curious readers |
+| Developer users | People who want the owner's CLIs, MCP servers, packages, extensions and datasets |
+| Needs | Quick single tasks, plain explanations, install links, no sign-in for basic use |
 
-### Design rules that follow
-
-- Tap targets at least 44 px. Body text at least 16 px.
-- Low JS on content pages. Images sized and lazy loaded.
-- Ad slots reserve their height, so the page does not jump.
-- Sign-in is optional. It only adds sync and saved items.
+Design rules: tap targets at least 44 px, body text at least 16 px, no side scroll at 360 px, low JS on content pages, ad slots reserve their height, sign-in optional.
 
 ## 5. Success metrics
 
-Targets are for 12 months after the category restructure. All are `[GUESS]` until measured.
+Targets are for 12 months after v2 launch. All are `[GUESS]` until measured.
 
-| Area | Metric | Target | How measured |
+| Area | Metric | Target |
+| --- | --- | --- |
+| Reach | Monthly users | 10,000 |
+| Reach | Sitemap URLs indexed by Google | 80% |
+| Coverage | Repos with an oriz.in page | 100% of repos with `oriz.json` |
+| Speed | Mobile LCP, INP, CLS (p75) | 2.5 s, 200 ms, 0.1 |
+| Quality | Broken internal links and orphan URLs | 0 |
+| Cost | Money spent by the owner | ₹0 |
+| Cost | Free limit headroom | Every service under 70% of its limit |
+| Earn | AdSense approved | Yes, on content hubs |
+| Earn | Paid plans live | At least 1, through Razorpay |
+| Safety | Grievance replies | Acknowledge in 24 h, resolve in 7 days `[LIKELY]` |
+
+## 6. Money rules (owner edits 2026-12-11/12)
+
+These rules beat every other choice in the PRD.
+
+### 6.1 Owner pays ₹0
+
+- No card on file, no paid plan, no trial, no new domain.
+- Use only services with a hard stop at the free limit, or no billing at all.
+- Stop point: 70% of any free limit. At 70%, stop new work on that service and tell the owner. Never upgrade on our own.
+- Free today means cheapest today. Still design so a paid host later is cheap and needs no code change.
+
+### 6.2 Users may pay
+
+- Most things stay free. Some features may be paid, the way Google does it.
+- Allowed: subscriptions, memberships, one-off purchases and tips.
+- Allowed only through gateways that charge per sale, with no setup or monthly fee.
+- India: Razorpay, 2% domestic, up to 3% international, ₹0 setup `[VERIFIED]` https://razorpay.com/pricing/ . Backup: Cashfree `[LIKELY]`.
+- Abroad: Paddle as merchant of record, 5% + 50 cents per sale `[VERIFIED]` https://www.paddle.com/pricing . Indian seller support `[LIKELY]`.
+- Tips: Ko-fi (0% on one-off tips) `[LIKELY]` and GitHub Sponsors `[GUESS]`.
+- Ads: AdSense on content hubs only, never on tools. Affiliates with a visible label.
+- Paid content never goes in the static bundle. A Worker checks the sign-in token and an entitlement row, written only by a signature-checked gateway webhook.
+- GST: register near ₹20 lakh yearly turnover `[LIKELY]`; ask a chartered accountant about exports.
+
+### 6.3 Owner-approved only
+
+These need a card or a fee, so they need the owner's approval each time: Google Play (US$25 once) `[VERIFIED]`, Chrome Web Store (about US$5 once) `[LIKELY]`, Cloudflare R2 (card at signup) `[LIKELY]`, Workers Paid (US$5 per month, first paid step) `[VERIFIED]`.
+
+### 6.4 Free services in the plan
+
+| Need | Service | Free limit | Tag |
 | --- | --- | --- | --- |
-| Reach | Monthly users, all sites | 10,000 | Free analytics adapter |
-| Reach | Pages indexed by Google | 80% of sitemap URLs | Search Console |
-| Speed | Mobile LCP (75th percentile) | under 2.5 s | Search Console Core Web Vitals |
-| Speed | Mobile INP and CLS | INP under 200 ms, CLS under 0.1 | Search Console Core Web Vitals |
-| Quality | Lighthouse mobile performance | 90 or more on home and one tool per site | CI Lighthouse run |
-| Quality | Broken internal links | 0 | CI link check |
-| PWA | Sites installable | 100% | Manifest and service worker check in CI |
-| Cost | Money spent | ₹0 | No billing accounts exist |
-| Cost | Free limit headroom | Every service under 70% of its limit | Monthly limit review |
-| Earn | AdSense approved | Yes, on the main domain | AdSense dashboard |
-| Earn | Affiliate links labeled | 100% | Lint rule in CI |
-| Safety | Grievance replies | Acknowledge in 24 h, resolve in 7 days (IT Rules 2021 timelines) `[LIKELY]` | Grievance inbox log |
+| Main host | Cloudflare Workers static assets | 100,000 dynamic requests per day; static requests free; 20,000 files per version; 100 Workers | `[VERIFIED]` https://developers.cloudflare.com/workers/platform/limits/ |
+| API | Hono on a Worker | Same as above | `[VERIFIED]` |
+| Database | Turso Free, D1 Free as backup | Turso 500M reads, 10M writes per month, 5 GB | `[VERIFIED]` https://turso.tech/pricing |
+| Sign-in | Firebase Auth Spark | 50,000 monthly active users, no card | `[VERIFIED]` https://firebase.google.com/pricing |
+| Backup host | Netlify Free | 300 credits per month, about 15 GB | `[VERIFIED]` https://www.netlify.com/pricing/ |
+| Code, CI | GitHub public repos and Actions | Standard runners free on public repos | `[LIKELY]` |
+| Search | Pagefind | Runs in the browser | `[VERIFIED]` |
+| Comments | Giscus | Free | `[VERIFIED]` |
 
-## 6. The ₹0 rule
-
-Everything must be free. This rule beats every other choice in this PRD.
-
-- No card on file, no paid plan, no trial, no domain purchase.
-- Only services with a hard stop at the free limit, or with no billing at all.
-- Stop point: 70% of any free limit. At 70%, stop new work on that service and tell the owner. Never upgrade. This is the one stop point for all PRD files.
-- Earnings are allowed (ads, affiliates, donations), but no service is bought with them.
-- Per-sale fees are allowed only where the seller pays nothing up front, and only in a later phase.
-
-### Free services in the plan
-
-| Need | Service | Free limit (summary) | Tag |
-| --- | --- | --- | --- |
-| Main host | Cloudflare Workers static assets | 100,000 Worker requests per day; static asset requests free; 20,000 files per version; 25 MiB per file | `[VERIFIED]` |
-| Backup host | Netlify Free | 300 credits per month, hard stop; about 15 credits per production deploy | `[LIKELY]` |
-| Code and data | GitHub public repos and Actions | Free for public repos | `[VERIFIED]` |
-| Database | Turso Free | 100 databases, 5 GB, 500M rows read and 10M written per month, no card | `[LIKELY]` |
-| Sign-in | Firebase Auth, Spark plan (behind the auth adapter) | No card for no-cost products; email-link limits unknown | `[LIKELY]` |
-| Errors | Sentry Developer | About 5,000 errors per month | `[GUESS]` |
-| Redirects | Cloudflare Bulk Redirects | 15 rules, 5 lists, 10,000 URLs | `[LIKELY]` |
-| Comments | Giscus on GitHub Discussions | Free | `[VERIFIED]` |
-| Newsletter | beehiiv free | 2,500 subscribers | `[VERIFIED in plan.md]` |
-| Search | Pagefind (built at build time) | No service, runs in the browser | `[VERIFIED]` |
-
-Vercel is out: the Hobby plan bans commercial use `[VERIFIED]`.
-
-Acceptance criterion before phase 1 starts: every `[LIKELY]` or `[GUESS]` row above (Netlify, Turso, Firebase Spark and email-link limits, Sentry, Bulk Redirects) is checked on the service's official pricing or limits page. The page URL and the check date are added to this table, and the tag becomes `[VERIFIED]`. Any row that fails the ₹0 rule blocks phase 1. The same check covers PRD 05 section 18.
+GitHub Pages bans commercial sites, so it serves only free repo docs `[VERIFIED]`. Firebase Hosting is out (360 MB per day) `[VERIFIED]`.
 
 ## 7. Architecture in one page
 
-Detail lives in `05-platform.md`. This is the summary.
+Detail lives in `04-platform.md`. The Astro move depends on the phase 2 pilot result in `05-roadmap.md`.
 
-- Framework: Next.js 16 static export (`output: 'export'`, `trailingSlash: true`) by default `[VERIFIED in repos]`.
-- Public data: JSON files in GitHub repos, read at build time. A daily GitHub Actions job refreshes snapshots.
-- Live or private data: one small Hono API on a Cloudflare Worker (`oriz-api`) with Turso. Hono also runs on Node, so the API can move to a VPS later `[LIKELY]`. The only API spec is PRD 05 section 10.
-- Shared kit: ports and adapters for auth, sync, database, storage, email, analytics, errors and payments. Apps import ports, never vendor SDKs.
-  - Storage adapter: none at first. When a file store is needed, use GitHub repo files or Google Drive (Drive code exists in `sync`). Cloudflare R2 is out, since it needs a card `[LIKELY]`.
-  - Payments adapter: a stub that throws (PRD 05 section 9).
-- PWA: Serwist on every site `[VERIFIED in oriz-text]`.
-- Hosts: Cloudflare Workers for each site; Netlify Free as a weekly backup deploy.
-- Repos: umbrella repos with Git submodules. Level 1 `oriz-<cat>`, level 2 `oriz-<cat>-<sub>`, level 3 `oriz-<cat>-<sub>-<subsub>`.
+- Content (posts, guides, one page per repo): Astro, no JS by default `[VERIFIED islands model]`. About 1 file per page `[LIKELY, not measured]`. Migrate one hub at a time with the same slugs.
+- Tools and web apps: Vite + React, one leaf repo each, mounted into Astro as an island or a sub-path. Current Next.js tools move when next edited.
+- No new Next.js: static export drops Server Actions, ISR, rewrites and headers `[VERIFIED]` https://nextjs.org/docs/app/guides/static-exports
+- API: Hono on a Worker with Turso. No Workers-only APIs in core logic, so it can move to Node or a VPS `[LIKELY]`.
+- Native: web plus PWA first. Capacitor when a web app exists, Flutter for new cross-platform apps, Kotlin + Compose only for deep Android features, Tauri 2 for desktop `[VERIFIED]` https://tauri.app/blog/tauri-20/ , WXT for extensions `[GUESS]`.
+- Channels: APKs on GitHub Releases and F-Droid; Microsoft Store (free for individuals) `[VERIFIED]`; Firefox AMO and Edge Add-ons; Greasy Fork; npm and PyPI. All free.
+- Hosting: each hub or app group may get its own Worker on route `oriz.in/<category>/*`. Split before about 18,000 files per Worker.
 
-### 7.1 Site pages (canonical list)
+### 7.1 Repo layout
 
-Every site shows the same site pages. They are not a category. Every footer links to all of them.
+- Three levels of Git submodules: `oriz-root` holds category umbrellas `oriz-<category>`, which hold leaf repos.
+- Leaf contract: each leaf has `oriz.json` (slug, category, tags, type, title, summary, links). Leaves never import from parents.
+- Shared code ships as six public npm packages with pinned semver: `ui`, `tokens`, `seo`, `billing`, `auth`, `kit`, plus `oriz-json-schema`.
+- Scope: today the kit publishes `@chirag127/*`. Keep it until the npm scope `@oriz` is checked free and claimed as a free npm org `[GUESS: availability not checked]`. If claimed, publish `@oriz/*` as new names, deprecate the old ones with `npm deprecate`, and move leaves when next edited. If not free, stay on `@chirag127/*`. PRD files write `@oriz/*` as the target name.
+- Discovery: GitHub topics `oriz` and `oriz-<category>`; a scheduled Action validates `oriz.json` and opens a PR adding the submodule.
+- Aggregation: `oriz-root` CI merges all `oriz.json` into one catalog JSON at build time. No runtime API calls.
 
-| Page | Path | Holds |
-| --- | --- | --- |
-| About | `/about/` | What oriz is, licenses, fork credits |
-| Contact | `/about/contact/` | Public contact alias and GitHub Issues link |
-| Privacy | `/about/privacy/` | Data stored, consent, delete-my-data, DPDP notice |
-| Terms | `/about/terms/` | Terms of use |
-| Disclosure | `/about/disclosure/` | Ads, affiliate links, and the general "not advice" disclaimer for money, health and civic pages |
-| Grievance | `/about/grievance/` | Grievance contact, timelines, report steps |
-| Help | `/help/` | How to use the sites, install the PWA, sign in |
-| Settings | `/settings/` | Theme, consent choices, AI settings |
+### 7.2 Site pages
 
-Total: 8 site pages. The home site serves some of these at root paths today (`/privacy/`, `/terms/`, `/contact/`) `[VERIFIED in oriz-root AGENTS.md]`. Those move under `/about/` with one-hop 301s.
+Every site footer links to: `/about/`, `/about/contact/`, `/about/privacy/`, `/about/terms/`, `/about/disclosure/`, `/about/refunds/`, `/about/grievance/`, `/help/`, `/settings/`. Refunds is new, because gateways check it at KYC.
 
-### 7.2 URL scheme (canonical)
+## 8. Domains
 
-- Tools: `/tools/<group>/<tool>/`. The group is the short name used today, so tool URLs change only once: `text`, `dev-tools`, `images`, `documents` (with `pdf`, `invoice`, `resume`), `design`, `seo`, `calculators`, `converters`, `money`, `health`, `markets`.
-- Tool subcategory hubs: `/tools/<sub>/` (for example `/tools/files/`). A hub lists its groups and links to the group pages. Tool URLs do not carry the sub slug.
-- Blogs: `/read/blog/<hub>/<post>/`.
-- Everything else: `/<category>/<sub>/<item>/`. The exception is cards, at `/money/cards/`, which stays a short path inside `banking-cards`.
-- Internal links end with `/`.
+| Domain | Role |
+| --- | --- |
+| `oriz.in` | The one main domain. Every category is a path `[VERIFIED: Google treats paths and subdomains alike]` https://developers.google.com/search/help/crawling-index-faq |
+| `api.oriz.in` | API only. Subdomains only for a technical reason |
+| `chirag127.com` | Author domain, linked by `sameAs`; 301 to `/me/` or canonical to oriz.in |
+| Third owned domain | Netlify backup mirror only (one role). Staging uses workers.dev previews |
 
-## 8. Build order
-
-1. Sign-in. Done when Google sign-in and sync work on one live site and on `/me/account/`.
-2. The 111-answer build. Done when every grill answer is marked done with evidence.
-3. Category restructure. Done when the merged repos exist, redirects pass a link check, and the Worker count is under 50.
-4. Later: members-only articles (server check), level 3 repos, more languages.
+Slugs: one lowercase word when clear, else two hyphenated words. One slug everywhere (URL, submodule folder, menu, sitemap). Never rename after launch.
 
 ## 9. Glossary
 
 | Term | Meaning |
 | --- | --- |
-| Category | One of the 16 top-level sections, such as `tools`. It is the first URL folder and a level 1 repo. |
-| Subcategory | A merged group inside a category, such as `tools/files`. A level 2 repo. |
-| Item | One page, tool or post inside a subcategory. Level 3 only when it needs its own repo. |
-| Site pages | The 8 pages in section 7.1. On every site, not a category. |
-| Umbrella repo | A repo that holds child repos as Git submodules. |
-| Link-out guide | A static page of curated links to other sites. No own software. |
-| Static export | A build that outputs plain HTML, CSS and JS files. No server needed. |
-| Worker | A Cloudflare Worker that serves one site's static files, or the API. |
-| Adapter | Kit code that wraps one outside service behind a stable port, so the service can be swapped. |
-| Port | The interface an app calls, such as `auth.signIn()`. Apps never import vendor SDKs. |
-| Kit | The shared package of adapters, UI parts, auth, sync and the AI widget. |
-| PWA | Progressive web app: installable, works offline. Built with Serwist. |
-| ₹0 rule | Nothing that can bill. See section 6. |
-| Status | `exists`, `build`, `link-out guide`, `later` or `skip`. |
-| Hub | One of the 16 blog topics under `/read/blog/<hub>/`. |
+| Form hub | A hub for a kind of thing: read, tools, apps, data, find, play, shop, community |
+| Topic hub | A hub for a subject: tech, learn, work, money, health, home, travel, civic, causes, me |
+| Hub | Any of the 18 top-level hubs in section 10. The first URL folder and an umbrella repo |
+| Subcategory | A group inside a hub, such as `tools/files` |
+| Tag | Up to 5 extra labels per page; topics also act as filters on form hubs |
+| Leaf repo | A repo with `oriz.json` that builds and runs alone |
+| Umbrella repo | `oriz-<hub>`, holds leaves as submodules |
+| `oriz-root` | The top repo; depends on all umbrellas |
+| Catalog | The merged JSON of every `oriz.json` |
+| Type | Leaf kind: web, webapp, pwa, tool, game, android, flutter, capacitor, desktop, extension, userscript, cli, mcp, npm, pypi, package, dataset, api, bot, guide, blog. `webapp` and `game` are interactive browser apps; `package` means npm or pypi |
+| Channel | Where a leaf is installed from, such as F-Droid or npm |
+| Entitlement | A row that says a user paid for a feature |
+| ₹0 rule | Owner pays nothing. Section 6.1 |
+| Owner-approved | A channel or service that needs a card or fee. Section 6.3 |
 
-## 10. Final merged category table (master)
+## 10. Master category tree (single source of truth)
 
-This is the only master table. PRD 01 to 06 point here and do not restate the list.
-The owner asked for 3 to 5 broad subcategories per category. Small ones are folded together.
-`plan.md` has 85 level 2 rows (84 repos plus 1 `skip`). This table has 54. Old names stay as level 3 folders or tags, so no content is lost.
-Slugs use short hyphen names (`text-dev`, not `text-and-dev`). Repo names follow `oriz-<cat>-<sub>`. All merges are `[GUESS]` planner choices for owner review.
+This is the only master tree. All PRD files and the tree JSON use these names exactly.
+It stores id, name, parent and the W3C manifest category per hub. Each page has one main category plus up to 5 tags.
+Changes from v1: added `tech` and `home`; topics separate from forms; `apps` now lists every repo type. All placements are `[GUESS]` for owner review.
 
-| Category | Sub | Holds | Merged from | Status |
-| --- | --- | --- | --- | --- |
-| read | blog | 16 blog hubs, shared blog code | blog | exists |
-| read | guides | How-to, checklists, glossary, FAQ, sourced reference | guides + reference | later |
-| read | reviews | Independent software and book reviews | reviews | later |
-| read | newsletter | Sign-up and archive | newsletter | link-out guide |
-| learn | courses | Free course directory, Indian-language learning | courses + languages | link-out guide |
-| learn | exams | Original prep, syllabus checklists | exams | build |
-| learn | practice | Quizzes, mock tests, flashcards | practice | exists |
-| learn | study | Timers, grades, explainers, AI tutor | study | exists |
-| tools | calculators | General calculators, unit and number converters | calculators + converters | build |
-| tools | files | PDF, images, invoice, resume | images + documents | exists |
-| tools | text-dev | Text tools, developer tools | text + dev-tools | exists |
-| tools | generators-seo | Design tools, QR and other generators, static SEO checks | design + seo + generators | exists (design) |
-| apps | productivity | Tasks, kanban, pomodoro, notes, whiteboard | productivity + notes + whiteboard | later |
-| apps | ai | Browser AI with the user's own keys | ai | later |
-| apps | get-apps | Extensions, CLIs, PWA install guides | extensions + cli + install | build |
-| data | india | India in numbers, dated dashboards | india + dashboards | build |
-| data | markets | Market and fund tools and data | markets | exists |
-| data | datasets-apis | Dataset directory, public JSON, MCP docs | datasets + apis | exists (in `oriz-root`) |
-| find | search | One Pagefind search over all sites | search | build |
-| find | directories | Curated Indian sites, including the only news link directory | directories + news links | link-out guide |
-| find | compare-local | Static comparisons, one-city OSM facility list | compare + local | later |
-| play | games | Board games and puzzles | games + puzzles | exists |
-| play | quizzes | Trivia, twenty-questions | quizzes | exists |
-| play | media | Video channel links, open-license music, podcast links | video + audio | link-out guide |
-| community | comments | Giscus on posts | comments | build |
-| community | forums | GitHub Discussions, answered questions, events | forums + q-and-a + events | link-out guide |
-| community | feedback | Bug and idea forms to GitHub Issues | feedback | build |
-| shop | buying-guides | Affiliate comparisons | buying-guides | build |
-| shop | deals | Dated deal lists | deals | later |
-| shop | stores | Links to stores, marketplaces, resale sites | stores + marketplaces | link-out guide |
-| money | calculators | SIP, FD, PPF, income tax, GST (URL `/tools/money/`) | calculators | exists |
-| money | tax | Income tax, GST, TDS explainers | tax | build |
-| money | banking-cards | Cards (URL `/money/cards/`), FD and savings rates, loans | cards + banking + loans | exists (cards) |
-| money | invest-insure | Investing basics, insurance basics; education only | invest-learn + insurance | exists |
-| health | calculators | BMI, BMR, TDEE, due date (URL `/tools/health/`) | calculators | build |
-| health | fitness-food | Exercise and nutrition basics | fitness + nutrition | later |
-| health | conditions | Sourced explainers with review dates | conditions | later |
-| health | services | Official helplines and hospital links | services | link-out guide |
-| civic | schemes | Scheme guides with official links | schemes | build |
-| civic | documents | PAN, Aadhaar, passport checklists | documents | build |
-| civic | rights-elections | RTI, consumer rights, grievance channels, voter guides | rights + elections | later |
-| civic | local | State and district portal links | local | link-out guide |
-| causes | give | Registered charity links, safe giving, 80G basics | charities + donate | link-out guide |
-| causes | volunteer | Volunteering links | volunteer | later |
-| causes | support-oriz | Donations to oriz (UPI QR, GitHub Sponsors) | support-oriz | build |
-| travel | holidays-festivals | Holidays and long weekends by state, festival guides | holidays + festivals | build |
-| travel | destinations | Destination guides, packing lists | destinations + packing | later |
-| travel | transport | Links to official rail, air and bus sites | transport | link-out guide |
-| work | careers | Career guides, interview prep, resume guides | careers + resumes | build |
-| work | jobs | Links to official job portals | jobs | link-out guide |
-| work | business | Small business and freelancing basics | business + freelance | later |
-| me | profile | Public bio, skills, social links | profile + links | build |
-| me | projects | Repo and package list from the GitHub API at build time | projects | build |
-| me | account | Signed-in dashboard: saved items, history, sync | account | build |
+### 10.1 Form hubs
 
-Dropped: `shop/manage` is `skip` (it is not buying help). `find/classifieds` stays `skip`.
-The resume builder is a tool at `/tools/documents/resume/`. `work/careers` cross-links to it; it is not a work sub.
-
-### 10.1 Calculator owners
-
-| Calculators | URL | Owner repo |
+| Hub | Subcategories | W3C category |
 | --- | --- | --- |
-| General and converters | `/tools/calculators/`, `/tools/converters/` | `oriz-tools-calculators` |
-| Money | `/tools/money/` | `oriz-money-calculators` (code in `oriz-money` today) |
-| Health | `/tools/health/` | `oriz-health-calculators` |
-| Markets | `/tools/markets/` | `oriz-data-markets` (was `oriz-markets`) |
+| read | blog, guides, reviews, newsletter | news |
+| tools | calculators, files, text-dev, generators-seo | utilities |
+| apps | web, android, desktop, extensions, cli-mcp, packages, bots | productivity |
+| data | india, markets, datasets-apis | utilities |
+| find | search, directories, compare-local | navigation |
+| play | games, quizzes, media | games |
+| community | comments, forums, feedback | social |
+| shop | buying-guides, deals, stores | shopping |
 
-The `/tools/` home lists all four. Each owner repo builds and deploys its own path.
+### 10.2 Topic hubs
 
-### 10.2 Totals
+| Hub | Subcategories | W3C category |
+| --- | --- | --- |
+| tech | dev, ai, security, web, hardware | utilities |
+| learn | courses, exams, practice, study, reference | education |
+| work | careers, jobs, business | business |
+| money | calculators, tax, banking-cards, invest-insure | finance |
+| health | calculators, fitness-food, conditions, services | health |
+| home | food, pets, garden | lifestyle |
+| travel | holidays-festivals, destinations, transport | travel |
+| civic | schemes, documents, rights-elections, local | government |
+| causes | give, volunteer, support-oriz | lifestyle |
+| me | profile, projects, account | personalization |
 
-| Count | Value |
-| --- | --- |
-| Categories | 16 |
-| Merged subcategories | 54 |
-| Per category | 3 or 4 (within the 3 to 5 target) |
-| Status `exists` | 13 |
-| Status `build` | 18 |
-| Status `link-out guide` | 11 |
-| Status `later` | 12 |
+### 10.3 Placement rules
 
-Counts come from the table above (13 + 18 + 11 + 12 = 54). Recount if a row changes.
+- A repo's main hub is its form (an Android app goes in `apps/android`). Its topics go in tags.
+- `apps/android` covers native Android and Flutter; `apps/desktop` covers Tauri and Electron; `apps/extensions` covers extensions and userscripts.
+- Blog hubs stay under `/read/blog/<hub>/`; the 16 blog hubs map to topic tags.
+- `me/projects` lists every repo from the catalog.
 
-## 11. Sources
+### 10.4 Totals
 
-- `../plan.md` (current plan).
-- Private research notes, not in this repo. The facts used from them are the tagged rows in sections 6 and 10 and the fork licenses in PRD 02 to 04. Public readers should treat those tags as unchecked until a public link is added.
+18 hubs (8 form, 10 topic) and 67 subcategories (30 form, 37 topic). Recount if a row changes.
+
+## 11. URL scheme
+
+- Hub: `/<hub>/`. Sub: `/<hub>/<sub>/`. Item or repo: `/<hub>/<sub>/<slug>/`.
+- Tools keep `/tools/<group>/<tool>/`. Blogs: `/read/blog/<hub>/<post>/`. Cards: `/money/cards/`.
+- Leaf sites on other origins set `rel=canonical` to the oriz.in page.
+- All internal links end with `/`. Old URLs get one-hop 301s.
+
+## 12. SEO, AI reach and paid fallback
+
+- SEO and AI rules (robots.txt with AI crawler rules, `llms.txt`, Bing for Copilot and ChatGPT search, thin-page `noindex` gate against programmatic SEO risk) live in `04-platform.md` section 9.
+- Paid fallback order, each only with owner approval: 1. Workers Paid (US$5 per month) `[VERIFIED]`. 2. Hetzner VPS with Coolify (from 5.49 EUR per month) `[VERIFIED price]` https://www.hetzner.com/cloud/ . Oracle Always Free and AWS stay out: they need a card, and AWS has no hard cap `[LIKELY]`.
+
+## 13. Acceptance criteria for this file
+
+| Item | Done when | Who checks, how |
+| --- | --- | --- |
+| 70% stop point | A monthly job reads each service's usage and opens an issue at 70% | CI job plus owner reads the issue |
+| Refunds and grievance pages | `/about/refunds/` and `/about/grievance/` return 200 and are in the footer | Link check in CI |
+| `/help/` and `/settings/` | Both return 200; old paths 301 in one hop | Redirect test |
+| 16 to 18 hubs | `tech` and `home` exist in the tree JSON and have a hub page | Tree schema test |
+
+## 14. Sources
+
+Research notes of 2026-12-12 (private, not in this repo). Tagged URLs above are the public sources.
+
+## Owner rule: minimum code (2026-12-12)
+
+- Write the least code possible. Use the default shadcn/ui look; no custom colors or palettes.
+- Use a library, ready-made component or open-source fork whenever it removes our own code.
+- Good user experience and complete features come first.
