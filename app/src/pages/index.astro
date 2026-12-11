@@ -10,7 +10,9 @@ import RegisterSW from '../components/RegisterSW.astro';
 const nav = [
   { href: '/app/', label: 'Dashboard' },
   { href: '/pdf/', label: 'PDF' },
+  { href: '/images/', label: 'Image' },
   { href: '/text/', label: 'Text' },
+  { href: '/money/', label: 'Money' },
 ];
 ---
 
@@ -20,8 +22,8 @@ const nav = [
     {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
   </Fragment>
   <Header slot="header" name="Oriz App" homeHref="/app/" badge="OZ" nav={nav} navLabel="App" allLabel="Dashboard" />
-  <h1 class="mb-1 text-2xl font-semibold tracking-tight">Dashboard</h1>
-  <p class="mb-6 text-muted-foreground">Works offline. Sign-in loads Firebase only when you ask for it.</p>
+  <h1 class="mb-1 text-2xl font-semibold tracking-tight md:text-3xl">Dashboard</h1>
+  <p class="mb-6 text-muted-foreground">Free tools that run in your browser. Your files never leave your device.</p>
   <Dashboard client:load />
   <Footer slot="footer" name="Oriz App" blurb="Free tools that run in your browser." links={nav} sectionTitle="App" />
   <RegisterSW slot="body-end" />
