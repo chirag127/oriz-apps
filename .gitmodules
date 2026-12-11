@@ -1,0 +1,30 @@
+[submodule "apps/oriz-documents"]
+	path = apps/oriz-documents
+	url = https://github.com/chirag127/oriz-documents.git
+[submodule "apps/oriz-images"]
+	path = apps/oriz-images
+	url = https://github.com/chirag127/oriz-images.git
+[submodule "apps/oriz-text"]
+	path = apps/oriz-text
+	url = https://github.com/chirag127/oriz-text.git
+[submodule "apps/oriz-dev-tools"]
+	path = apps/oriz-dev-tools
+	url = https://github.com/chirag127/oriz-dev-tools.git
+[submodule "apps/oriz-money"]
+	path = apps/oriz-money
+	url = https://github.com/chirag127/oriz-money.git
+[submodule "apps/oriz-markets"]
+	path = apps/oriz-markets
+	url = https://github.com/chirag127/oriz-markets.git
+[submodule "apps/oriz-cards"]
+	path = apps/oriz-cards
+	url = https://github.com/chirag127/oriz-cards.git
+[submodule "apps/oriz-learning"]
+	path = apps/oriz-learning
+	url = https://github.com/chirag127/oriz-learning.git
+[submodule "apps/oriz-design"]
+	path = apps/oriz-design
+	url = https://github.com/chirag127/oriz-design.git
+[submodule "apps/oriz-play"]
+	path = apps/oriz-play
+	url = https://github.com/chirag127/oriz-play.git
