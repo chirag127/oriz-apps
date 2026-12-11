@@ -45,7 +45,48 @@ const CATS: { id: Cat; name: string; desc: string; Icon: typeof FileTextIcon; ti
     tint: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
   },
 ];
-const T = (cat: Cat, slug: string, name: string) => ({ cat, href: `/${cat}/${slug}/`, name });
+const DESC: Record<string, string> = {
+  merge: 'Combine PDFs in order',
+  split: 'Pull pages into new files',
+  compress: 'Shrink file size',
+  'images-to-pdf': 'Turn photos into one PDF',
+  'pdf-to-images': 'Export pages as images',
+  resize: 'Change width and height',
+  convert: 'PNG, JPG, WebP and more',
+  crop: 'Trim to any shape',
+  'background-remove': 'Cut out the subject',
+  'passport-photo': 'Print-ready ID photos',
+  qr: 'Make a QR code',
+  'qr-scan': 'Read a QR code',
+  ocr: 'Copy text from a picture',
+  exif: 'See photo metadata',
+  'case-converter': 'UPPER, lower, Title case',
+  'text-diff': 'Compare two texts',
+  'find-replace': 'Swap words in bulk',
+  'markdown-editor': 'Write with live preview',
+  'lorem-ipsum': 'Placeholder text',
+  'slug-generator': 'Clean URL slugs',
+  readability: 'Grade reading level',
+  'text-cleaner': 'Strip extra spaces',
+  'line-tools': 'Sort, dedupe, number lines',
+  'net-worth': 'Add up assets and debts',
+  'wealth-projection': 'See savings grow',
+  'risk-profile': 'Find your risk level',
+};
+const POPULAR = [
+  '/pdf/merge/',
+  '/pdf/compress/',
+  '/images/background-remove/',
+  '/images/ocr/',
+  '/images/qr/',
+  '/text/text-diff/',
+];
+const T = (cat: Cat, slug: string, name: string) => ({
+  cat,
+  href: `/${cat}/${slug}/`,
+  name,
+  desc: (cat === 'images' && slug === 'compress' ? 'Smaller images, same look' : DESC[slug]) ?? '',
+});
 const TOOLS = [
   T('pdf', 'merge', 'Merge PDF'),
   T('pdf', 'split', 'Split PDF'),
@@ -90,7 +131,7 @@ const save = (k: string, v: string[]) => {
     localStorage.setItem(k, JSON.stringify(v));
   } catch {}
 };
-const H2 = 'text-sm font-medium uppercase tracking-wide text-muted-foreground';
+const H2 = 'text-lg font-semibold tracking-tight';
 
 const catOf = (c: Cat) => CATS.find((x) => x.id === c) ?? CATS[0];
 
@@ -117,8 +158,15 @@ function Tile({
         onClick={() => open(t.href)}
         className="min-w-0 flex-1 font-medium after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
       >
-        <span className="block truncate">{t.name}</span>
-        <span className="block text-sm text-muted-foreground">{c.name}</span>
+        <span className="flex items-center gap-2">
+          <span className="truncate">{t.name}</span>
+          {POPULAR.includes(t.href) && (
+            <Badge variant="secondary" className="shrink-0">
+              Popular
+            </Badge>
+          )}
+        </span>
+        <span className="block truncate text-sm text-muted-foreground">{t.desc}</span>
       </a>
       <button
         type="button"
@@ -188,7 +236,8 @@ export default function Dashboard() {
     const s = q.trim().toLowerCase();
     return TOOLS.filter(
       (t) =>
-        (tab === 'all' || t.cat === tab) && (!s || t.name.toLowerCase().includes(s) || t.cat.includes(s)),
+        (tab === 'all' || t.cat === tab) &&
+        (!s || t.name.toLowerCase().includes(s) || t.desc.toLowerCase().includes(s) || t.cat.includes(s)),
     );
   }, [q, tab]);
   const byHref = (h: string) => TOOLS.find((t) => t.href === h);
@@ -209,6 +258,13 @@ export default function Dashboard() {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && shown[0]) {
+                open(shown[0].href);
+                location.href = shown[0].href;
+              }
+              if (e.key === 'Escape') setQ('');
+            }}
             placeholder={`Search ${TOOLS.length} tools...`}
             className="h-12 w-full rounded-xl border bg-card pr-16 pl-10 text-base shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
@@ -216,16 +272,24 @@ export default function Dashboard() {
             Ctrl K
           </kbd>
         </label>
-        <Badge variant="outline" className="h-8 gap-2 px-3 text-sm" data-testid="status" aria-live="polite">
+        <Badge
+          variant="outline"
+          className={`h-8 gap-2 px-3 text-sm ${online ? 'sr-only' : ''}`}
+          data-testid="status"
+          aria-live="polite"
+        >
           <span
             aria-hidden="true"
             className={`size-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-amber-500'}`}
           />
-          {online ? 'Online' : 'Offline'}
+          {online ? 'Online' : 'Offline: tools still work'}
         </Badge>
       </div>
 
-      <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground" aria-label="Why Oriz">
+      <ul
+        className="flex flex-wrap gap-2 text-sm [&>li]:rounded-full [&>li]:border [&>li]:bg-card [&>li]:px-3 [&>li]:py-1.5 [&_svg]:text-emerald-600 dark:[&_svg]:text-emerald-400"
+        aria-label="Why Oriz"
+      >
         <li className="flex items-center gap-2">
           <ShieldCheckIcon aria-hidden="true" className="size-4" /> Files never leave your browser
         </li>
@@ -265,63 +329,62 @@ export default function Dashboard() {
                     className="ml-1 inline size-4 opacity-0 transition group-hover:opacity-100"
                   />
                 </a>
-                <p className="hidden text-sm text-muted-foreground sm:block">{c.desc}</p>
-                <ul className="relative z-10 hidden flex-wrap gap-1.5 sm:flex">
-                  {list.slice(0, 3).map((t) => (
-                    <li key={t.href}>
-                      <a
-                        href={t.href}
-                        onClick={() => open(t.href)}
-                        className="inline-flex min-h-8 items-center rounded-full border px-2.5 text-xs hover:bg-muted"
-                      >
-                        {t.name}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <p className="text-sm text-muted-foreground">{c.desc}</p>
               </li>
             );
           })}
         </ul>
       </section>
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <section aria-labelledby="fav-h">
-          <h2 id="fav-h" className={`mb-3 ${H2}`}>
-            Favorites
+      {favTools.length || recentTools.length ? (
+        <div className="grid gap-8 lg:grid-cols-2">
+          <section aria-labelledby="fav-h">
+            <h2 id="fav-h" className={`mb-3 ${H2}`}>
+              Favorites
+            </h2>
+            {favTools.length ? (
+              <ul className="grid gap-2">
+                {favTools.map((t) => (
+                  <Tile key={t.href} t={t} favs={favs} toggleFav={toggleFav} open={open} />
+                ))}
+              </ul>
+            ) : (
+              <p className="flex items-center gap-3 rounded-xl border border-dashed p-4 text-muted-foreground">
+                <StarIcon aria-hidden="true" className="size-5" /> Tap the star on any tool to pin it here.
+              </p>
+            )}
+          </section>
+          <section aria-labelledby="rec-h">
+            <h2 id="rec-h" className={`mb-3 ${H2}`}>
+              Recent
+            </h2>
+            {recentTools.length ? (
+              <ul className="grid gap-2">
+                {recentTools.slice(0, 4).map((t) => (
+                  <Tile key={t.href} t={t} favs={favs} toggleFav={toggleFav} open={open} />
+                ))}
+              </ul>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed p-4 text-muted-foreground">
+                <span className="flex-1">Tools you open will appear here.</span>
+              </div>
+            )}
+          </section>
+        </div>
+      ) : (
+        <section aria-labelledby="pop-h">
+          <h2 id="pop-h" className={`mb-3 ${H2}`}>
+            Popular tools
           </h2>
-          {favTools.length ? (
-            <ul className="grid gap-2">
-              {favTools.map((t) => (
-                <Tile key={t.href} t={t} favs={favs} toggleFav={toggleFav} open={open} />
+          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {POPULAR.map(byHref)
+              .filter(Boolean)
+              .map((t) => (
+                <Tile key={(t as Tool).href} t={t as Tool} favs={favs} toggleFav={toggleFav} open={open} />
               ))}
-            </ul>
-          ) : (
-            <p className="flex items-center gap-3 rounded-xl border border-dashed p-4 text-muted-foreground">
-              <StarIcon aria-hidden="true" className="size-5" /> Tap the star on any tool to pin it here.
-            </p>
-          )}
+          </ul>
         </section>
-        <section aria-labelledby="rec-h">
-          <h2 id="rec-h" className={`mb-3 ${H2}`}>
-            Recent
-          </h2>
-          {recentTools.length ? (
-            <ul className="grid gap-2">
-              {recentTools.slice(0, 4).map((t) => (
-                <Tile key={t.href} t={t} favs={favs} toggleFav={toggleFav} open={open} />
-              ))}
-            </ul>
-          ) : (
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed p-4 text-muted-foreground">
-              <span className="flex-1">Tools you open will appear here.</span>
-              <a href="/pdf/" className="font-medium text-foreground underline underline-offset-4">
-                Open PDF tools
-              </a>
-            </div>
-          )}
-        </section>
-      </div>
+      )}
 
       <section aria-labelledby="all-h">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -344,11 +407,23 @@ export default function Dashboard() {
           </fieldset>
         </div>
         {shown.length ? (
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-            {shown.map((t) => (
-              <Tile key={t.href} t={t} favs={favs} toggleFav={toggleFav} open={open} />
+          <div className="grid gap-6">
+            {CATS.filter((c) => shown.some((t) => t.cat === c.id)).map((c) => (
+              <div key={c.id} id={`cat-${c.id}`} className="scroll-mt-20">
+                <h3 className="mb-2 flex items-center gap-2 font-medium">
+                  <c.Icon aria-hidden="true" className="size-4" /> {c.name}
+                  <Badge variant="outline">{shown.filter((t) => t.cat === c.id).length}</Badge>
+                </h3>
+                <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                  {shown
+                    .filter((t) => t.cat === c.id)
+                    .map((t) => (
+                      <Tile key={t.href} t={t} favs={favs} toggleFav={toggleFav} open={open} />
+                    ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         ) : (
           <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">
             No tools match "{q}".
