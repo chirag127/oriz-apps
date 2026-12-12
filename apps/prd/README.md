@@ -1,11 +1,57 @@
-# oriz.in PRD index
+┌─────┬──────────────────────────┬──────────────────────────────────────────────────────────┬──────────────────────────────────────────────┐
+│  #  │         Category         │                      Subcategories                       │         Sub-subcategories (examples)         │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 1   │ Read (content)           │ blogs/guide/how to or refernce/ wiki / review ; news; guides and how-to; reference    │ breaking news, explainers, tutorials,        │
+│     │                          │ and wiki; reviews                                        │ glossaries, product reviews                  │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 2   │ Watch (video and audio   │ video; music; podcasts; live streams; radio              │ movies, shorts, albums, audiobooks           │
+│     │ media)                   │                                                          │                                              │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 3   │ Play (games and fun)     │ games; puzzles; quizzes; interactive stories             │ casual, strategy, word, multiplayer          │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 4   │ Learn (education)        │ courses; exams and practice; schools; languages; kids    │ MOOCs, mock tests, flashca4.rds, tutoring      │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 5   │ Tools (every utility)    │ see section C                                            │ see section C                                │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 6   │ Apps (repeat-use         │ productivity; business; communication; creative; AI      │ notes, CRM, email, design, chatbots          │
+│     │ software and SaaS)       │ assistants                                               │                                              │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 7   │ Find (search and         │ search engines; directories; maps; comparison; listings  │ local, jobs, property, price compare         │
+│     │ discovery)               │                                                          │                                              │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 8   │ Shop (commerce)          │ stores; marketplaces; classifieds; auctions; bookings    │ digital goods, rentals, deals, subscriptions │
+│     │                          │ and tickets                                              │                                              │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 9   │ Social (community)       │ social networks; forums and Q&A; chat; dating; groups    │ fan clubs, professional networks             │
+│     │                          │ and events                                               │                                              │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 10  │ Money (finance)          │ banking; payments; investing; insurance; tax; loans;     │ brokers, wallets, credit cards               │
+│     │                          │ crypto                                                   │                                              │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 11  │ Health                   │ medical information; care and booking; fitness;          │ telehealth, pharmacy, symptom guides         │
+│     │                          │ nutrition; mental health                                 │                                              │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 12  │ Work (jobs and business) │ jobs; freelancing; company sites; B2B services;          │ agencies, landing pages                      │
+│     │                          │ portfolios                                               │                                              │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 13  │ Civic (government and    │ government services; legal information; public data;     │ forms, benefits, records                     │
+│     │ law)                     │ elections                                                │                                              │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 14  │ Causes (nonprofit)       │ charities; fundraising; volunteering; advocacy           │ crowdfunding, petitions                      │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 15  │ Travel                   │ planning; transport; stays; destinations                 │ flights, trains, hotels, tours               │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 16  │ Home (life and           │ food and recipes; home and garden; family and parenting; │ DIY, interior design, cars and EVs           │
+│     │ lifestyle)               │  pets; fashion and beauty; auto                          │                                              │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 17  │ Tech (technology and     │ software and IT; hosting and cloud; security; hardware;  │ code hosting, status pages                   │
+│     │ developers)              │ developer docs and APIs                                  │                                              │
+├─────┼──────────────────────────┼──────────────────────────────────────────────────────────┼──────────────────────────────────────────────┤
+│ 18  │ Personal                 │ personal sites; CVs; blogs; memorials                    │ link-in-bio, wedding sites                   │
+└─────┴──────────────────────────┴──────────────────────────────────────────────────────────┴──────────────────────────────────────────────┘
 
-Draft PRD files for owner review. Scope source: `../plan.md`.
 
-- [00-overview.md](00-overview.md): vision, goals, ₹0 rule, site pages (7.1), URL scheme (7.2) and the master category table (10).
-- [01-read-learn-work.md](01-read-learn-work.md): read, learn and work, with the 16 blog hubs and their redirects.
-- [02-tools-apps-data.md](02-tools-apps-data.md): tools, apps and data, tool URL mapping, data pipelines and the `oriz-apps` rename sequence.
-- [03-find-play-community-shop.md](03-find-play-community-shop.md): find, play, community and shop, with affiliate and grievance rules.
-- [04-money-health-civic-causes-travel-me.md](04-money-health-civic-causes-travel-me.md): money, health, civic, causes, travel and me, with legal guardrails.
-- [05-platform.md](05-platform.md): shared kit, sign-in, sync, ports, the only API spec, database, PWA, budgets, deploy and free limits.
-- [06-roadmap.md](06-roadmap.md): phases, tasks, redirect plan, risks, open questions and daily checks.
+Site pages such as about, contact, privacy, terms and help are standard pages on every site, not a category
+
+
+I want categoris on the website for these all the 18 categories listed below and organize them in a structured manner for easy navigation.
