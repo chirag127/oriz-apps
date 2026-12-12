@@ -28,3 +28,6 @@
 [submodule "apps/oriz-play"]
 	path = apps/oriz-play
 	url = https://github.com/chirag127/oriz-play.git
+[submodule "apps/desktop/oriz-screen-watch"]
+	path = apps/desktop/oriz-screen-watch
+	url = https://github.com/chirag127/oriz-screen-watch.git
