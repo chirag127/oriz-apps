@@ -7,7 +7,7 @@
     "build": "astro build && node scripts/postbuild.mjs",
     "typecheck": "astro check",
     "lint": "biome check src test",
-    "test": "node test/smoke.mjs",
+    "test": "node --test test/merge.test.ts && node test/smoke.mjs && node test/views.mjs",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

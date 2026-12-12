@@ -1,139 +1,17 @@
 import { Badge } from '@chirag127/oriz-shell/ui/badge';
-import { Button } from '@chirag127/oriz-shell/ui/button';
 import {
   ArrowUpRightIcon,
   BadgeCheckIcon,
-  FileTextIcon,
-  ImageIcon,
-  IndianRupeeIcon,
   SearchIcon,
   ShieldCheckIcon,
   StarIcon,
-  TypeIcon,
   WifiOffIcon,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFavs, useHistory } from '../../lib/store';
+import { byHref, CATS, type Cat, catOf, POPULAR, TOOLS, type Tool } from '../../lib/tools';
 
-type Cat = 'pdf' | 'images' | 'text' | 'money';
-const CATS: { id: Cat; name: string; desc: string; Icon: typeof FileTextIcon; tint: string }[] = [
-  {
-    id: 'pdf',
-    name: 'PDF',
-    desc: 'Merge, split and compress PDFs.',
-    Icon: FileTextIcon,
-    tint: 'bg-red-500/10 text-red-700 dark:text-red-300',
-  },
-  {
-    id: 'images',
-    name: 'Image',
-    desc: 'Resize, convert and clean images.',
-    Icon: ImageIcon,
-    tint: 'bg-sky-500/10 text-sky-700 dark:text-sky-300',
-  },
-  {
-    id: 'text',
-    name: 'Text',
-    desc: 'Count, convert and compare text.',
-    Icon: TypeIcon,
-    tint: 'bg-violet-500/10 text-violet-700 dark:text-violet-300',
-  },
-  {
-    id: 'money',
-    name: 'Money',
-    desc: 'Plan savings and net worth.',
-    Icon: IndianRupeeIcon,
-    tint: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-  },
-];
-const DESC: Record<string, string> = {
-  merge: 'Combine PDFs in order',
-  split: 'Pull pages into new files',
-  compress: 'Shrink file size',
-  'images-to-pdf': 'Turn photos into one PDF',
-  'pdf-to-images': 'Export pages as images',
-  resize: 'Change width and height',
-  convert: 'PNG, JPG, WebP and more',
-  crop: 'Trim to any shape',
-  'background-remove': 'Cut out the subject',
-  'passport-photo': 'Print-ready ID photos',
-  qr: 'Make a QR code',
-  'qr-scan': 'Read a QR code',
-  ocr: 'Copy text from a picture',
-  exif: 'See photo metadata',
-  'case-converter': 'UPPER, lower, Title case',
-  'text-diff': 'Compare two texts',
-  'find-replace': 'Swap words in bulk',
-  'markdown-editor': 'Write with live preview',
-  'lorem-ipsum': 'Placeholder text',
-  'slug-generator': 'Clean URL slugs',
-  readability: 'Grade reading level',
-  'text-cleaner': 'Strip extra spaces',
-  'line-tools': 'Sort, dedupe, number lines',
-  'net-worth': 'Add up assets and debts',
-  'wealth-projection': 'See savings grow',
-  'risk-profile': 'Find your risk level',
-};
-const POPULAR = [
-  '/pdf/merge/',
-  '/pdf/compress/',
-  '/images/background-remove/',
-  '/images/ocr/',
-  '/images/qr/',
-  '/text/text-diff/',
-];
-const T = (cat: Cat, slug: string, name: string) => ({
-  cat,
-  href: `/${cat}/${slug}/`,
-  name,
-  desc: (cat === 'images' && slug === 'compress' ? 'Smaller images, same look' : DESC[slug]) ?? '',
-});
-const TOOLS = [
-  T('pdf', 'merge', 'Merge PDF'),
-  T('pdf', 'split', 'Split PDF'),
-  T('pdf', 'compress', 'Compress PDF'),
-  T('pdf', 'images-to-pdf', 'Images to PDF'),
-  T('pdf', 'pdf-to-images', 'PDF to images'),
-  T('images', 'resize', 'Resize image'),
-  T('images', 'compress', 'Compress image'),
-  T('images', 'convert', 'Convert image'),
-  T('images', 'crop', 'Crop image'),
-  T('images', 'background-remove', 'Remove background'),
-  T('images', 'passport-photo', 'Passport photo'),
-  T('images', 'qr', 'QR code maker'),
-  T('images', 'qr-scan', 'QR scanner'),
-  T('images', 'ocr', 'Image to text (OCR)'),
-  T('images', 'exif', 'EXIF viewer'),
-  T('text', 'case-converter', 'Case converter'),
-  T('text', 'text-diff', 'Text diff'),
-  T('text', 'find-replace', 'Find and replace'),
-  T('text', 'markdown-editor', 'Markdown editor'),
-  T('text', 'lorem-ipsum', 'Lorem ipsum'),
-  T('text', 'slug-generator', 'Slug generator'),
-  T('text', 'readability', 'Readability'),
-  T('text', 'text-cleaner', 'Text cleaner'),
-  T('text', 'line-tools', 'Line tools'),
-  T('money', 'net-worth', 'Net worth'),
-  T('money', 'wealth-projection', 'Wealth projection'),
-  T('money', 'risk-profile', 'Risk profile'),
-];
-type Tool = (typeof TOOLS)[number];
-
-const load = (k: string): string[] => {
-  try {
-    const v = JSON.parse(localStorage.getItem(k) ?? '[]');
-    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
-};
-const save = (k: string, v: string[]) => {
-  try {
-    localStorage.setItem(k, JSON.stringify(v));
-  } catch {}
-};
 const H2 = 'text-lg font-semibold tracking-tight';
-
-const catOf = (c: Cat) => CATS.find((x) => x.id === c) ?? CATS[0];
 
 function Tile({
   t,
@@ -184,19 +62,15 @@ function Tile({
   );
 }
 
-export default function Dashboard() {
-  const [user, setUser] = useState<string | null>(null);
-  const [err, setErr] = useState('');
+export default function Home() {
   const [online, setOnline] = useState(true);
   const [q, setQ] = useState('');
   const [tab, setTab] = useState<Cat | 'all'>('all');
-  const [favs, setFavs] = useState<string[]>([]);
-  const [recent, setRecent] = useState<string[]>([]);
+  const { favs, toggle: toggleFav } = useFavs();
+  const { recent, open } = useHistory();
   const search = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setFavs(load('oriz-favs'));
-    setRecent(load('oriz-recent'));
     const u = () => setOnline(navigator.onLine);
     u();
     const key = (e: KeyboardEvent) => {
@@ -216,22 +90,6 @@ export default function Dashboard() {
     };
   }, []);
 
-  const go = (k: 'google' | 'github') => {
-    setErr('');
-    import('../auth')
-      .then((m) => m.signIn(k))
-      .then(
-        (u) => setUser(u.displayName ?? u.email),
-        (e: { code?: string }) => setErr(String(e.code ?? e)),
-      );
-  };
-  const toggleFav = (href: string) => {
-    const n = favs.includes(href) ? favs.filter((f) => f !== href) : [href, ...favs];
-    setFavs(n);
-    save('oriz-favs', n);
-  };
-  const open = (href: string) => save('oriz-recent', [href, ...recent.filter((r) => r !== href)].slice(0, 6));
-
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
     return TOOLS.filter(
@@ -240,7 +98,6 @@ export default function Dashboard() {
         (!s || t.name.toLowerCase().includes(s) || t.desc.toLowerCase().includes(s) || t.cat.includes(s)),
     );
   }, [q, tab]);
-  const byHref = (h: string) => TOOLS.find((t) => t.href === h);
   const favTools = favs.map(byHref).filter(Boolean) as Tool[];
   const recentTools = recent.map(byHref).filter(Boolean) as Tool[];
 
@@ -427,35 +284,6 @@ export default function Dashboard() {
         ) : (
           <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">
             No tools match "{q}".
-          </p>
-        )}
-      </section>
-
-      <section
-        aria-labelledby="acct-h"
-        className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4"
-      >
-        <div className="flex-1 basis-60">
-          <h2 id="acct-h" className="font-semibold">
-            Account
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {user ? `Signed in as ${user}` : 'Optional. Sign in only to sync favorites across devices.'}
-          </p>
-        </div>
-        {!user && (
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => go('google')} disabled={!online}>
-              Continue with Google
-            </Button>
-            <Button variant="outline" onClick={() => go('github')} disabled={!online}>
-              Continue with GitHub
-            </Button>
-          </div>
-        )}
-        {err && (
-          <p role="alert" className="w-full text-sm text-destructive">
-            {err}
           </p>
         )}
       </section>

@@ -1,8 +1,12 @@
 ---
 const toc = [
-  { href: '#cats-h', label: 'Categories' },
-  { href: '#pop-h', label: 'Popular tools' },
-  { href: '#all-h', label: 'All tools' },
+  { href: '#/', label: 'Dashboard', view: 'home' },
+  { href: '#/favorites', label: 'Favorites', view: 'favorites' },
+  { href: '#/history', label: 'History', view: 'history' },
+  { href: '#/scenarios', label: 'Scenarios', view: 'scenarios' },
+  { href: '#/ai-keys', label: 'AI keys', view: 'ai-keys' },
+  { href: '#/settings', label: 'Settings', view: 'settings' },
+  { href: '#/account', label: 'Account and sync', view: 'account' },
 ];
 const cats = [
   { href: '/pdf/', label: 'PDF tools' },
@@ -18,10 +22,10 @@ const cats = [
     <span class="font-semibold">Menu</span>
     <button type="button" id="app-drawer-close" class="rounded-md border px-3 py-1 text-sm">Close</button>
   </div>
-  <nav aria-label="On this page" class="mb-5">
-    <p class="mb-2 px-2 text-sm font-semibold text-muted-foreground">On this page</p>
+  <nav aria-label="Your space" class="mb-5">
+    <p class="mb-2 px-2 text-sm font-semibold text-muted-foreground">Your space</p>
     <ul class="grid gap-1">
-      {toc.map((t) => (<li><a href={t.href} class="block rounded-md px-2 py-1.5 text-sm hover:bg-muted">{t.label}</a></li>))}
+      {toc.map((t) => (<li><a href={t.href} data-view={t.view} class="block rounded-md px-2 py-1.5 text-sm hover:bg-muted aria-[current=page]:bg-muted aria-[current=page]:font-semibold">{t.label}</a></li>))}
     </ul>
   </nav>
   <nav aria-label="Tool categories">

@@ -20,7 +20,7 @@ export default defineConfig({
       },
       generateSW: {
         globPatterns: ['**/*.{js,css,html,svg}'],
-        globIgnores: ['**/index.esm*', '**/auth.*'],
+        globIgnores: ['**/index.esm*', '**/auth.*', '**/firebase*', '**/messaging*', '**/firestore*'],
         clientsClaim: true,
         skipWaiting: true,
         navigateFallback: '/app/index.html',
