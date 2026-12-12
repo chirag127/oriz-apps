@@ -305,7 +305,7 @@ export default function Dashboard() {
         <h2 id="cats-h" className={`mb-3 ${H2}`}>
           Categories
         </h2>
-        <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <ul className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))]">
           {CATS.map((c) => {
             const list = TOOLS.filter((t) => t.cat === c.id);
             return (
@@ -376,7 +376,7 @@ export default function Dashboard() {
           <h2 id="pop-h" className={`mb-3 ${H2}`}>
             Popular tools
           </h2>
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))]">
             {POPULAR.map(byHref)
               .filter(Boolean)
               .map((t) => (
@@ -414,7 +414,7 @@ export default function Dashboard() {
                   <c.Icon aria-hidden="true" className="size-4" /> {c.name}
                   <Badge variant="outline">{shown.filter((t) => t.cat === c.id).length}</Badge>
                 </h3>
-                <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))]">
                   {shown
                     .filter((t) => t.cat === c.id)
                     .map((t) => (
