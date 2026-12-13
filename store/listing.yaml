@@ -1,0 +1,19 @@
+# Seed facts for every store listing. The assets job asks an AI model to write the
+# final text from these facts, then checks the length limits in release/lib/listing.mjs.
+app_id: in.oriz.app
+package_id: Chirag127.Oriz
+name: Oriz
+publisher: Chirag Singhal
+publisher_url: https://oriz.in
+homepage: https://oriz.in/app/
+repo: chirag127/oriz-apps
+license: MIT
+category: Productivity
+keywords: [tools, pdf, images, calculators, offline, privacy]
+# short: at most 35 characters (Flathub summary). summary: at most 78 characters (Snap, winget).
+short: Free tools that run on your device.
+summary: Free tools that run on your device. Your files never leave it.
+long: >-
+  Oriz is a dashboard of free tools for PDF files, images, text and money. The tools run
+  on your device, so your files never leave it. Save favorites, see your history and work
+  offline after the first load. There are no ads inside the desktop app.

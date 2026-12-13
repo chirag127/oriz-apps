@@ -1,0 +1,55 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Oriz",
+  "mainBinaryName": "oriz",
+  "version": "0.0.0",
+  "identifier": "in.oriz.app",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:4321/",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Oriz",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 480,
+        "minHeight": 600
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "deb", "appimage", "dmg"],
+    "category": "Productivity",
+    "shortDescription": "Free tools that run on your device.",
+    "longDescription": "Oriz is a free dashboard of tools that run on your device. Your files never leave it.",
+    "copyright": "Copyright (c) 2026 Chirag Singhal",
+    "license": "MIT",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "minimumWebview2Version": "110.0.1587.40",
+      "nsis": { "installMode": "currentUser" }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "-"
+    },
+    "linux": {
+      "deb": { "section": "utils" }
+    }
+  }
+}

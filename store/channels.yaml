@@ -1,0 +1,39 @@
+# One release.yml emits every enabled target. Each channel has a state and a reason.
+#   enabled      built and published by the weekly release
+#   experimental built and kept as workflow artifacts, never published
+#   parked, deferred, blocked, excluded   skipped (a manual run can force a channel by name)
+# Source: prd-v3/apps.md plus the Wave 8 request. Change a state here, not in the workflow.
+channels:
+  github-releases:
+    state: enabled
+    reason: Primary download for Windows NSIS, macOS DMG, Linux AppImage and deb.
+  tauri-desktop:
+    state: enabled
+    reason: Tauri 2 desktop builds for the GitHub release.
+  pwa:
+    state: enabled
+    reason: Universal baseline on oriz.in/app/. Deployed by the site pipeline, not by this release.
+  winget:
+    state: experimental
+    reason: The first package needs a manual pull request to winget-pkgs. Enable after it merges.
+  scoop:
+    state: experimental
+    reason: Needs the chirag127/scoop-oriz bucket repo and a token secret. Installer script is untested.
+  flathub:
+    state: experimental
+    reason: Builds a test bundle only. Flathub itself takes a manual pull request. Runtime and deb layout are untested.
+  itch:
+    state: experimental
+    reason: Needs an itch.io page and the BUTLER_API_KEY secret.
+  snap:
+    state: deferred
+    reason: PRD defers Snap. The manifest is rendered so it is ready.
+  twa-android:
+    state: parked
+    reason: PRD parks Play and Bubblewrap TWA. Needs a deployed manifest and a release keystore.
+  pwabuilder-msix:
+    state: parked
+    reason: PWABuilder MSIX is a fallback only on owner approval. It is blank on a cold offline launch.
+  microsoft-store-tauri:
+    state: deferred
+    reason: Tauri payload to MSIX is a time-boxed spike. Not built in this release.
