@@ -1,33 +1,24 @@
-[submodule "apps/oriz-documents"]
-	path = apps/oriz-documents
-	url = https://github.com/chirag127/oriz-documents.git
-[submodule "apps/oriz-images"]
-	path = apps/oriz-images
-	url = https://github.com/chirag127/oriz-images.git
-[submodule "apps/oriz-text"]
-	path = apps/oriz-text
-	url = https://github.com/chirag127/oriz-text.git
-[submodule "apps/oriz-dev-tools"]
-	path = apps/oriz-dev-tools
-	url = https://github.com/chirag127/oriz-dev-tools.git
-[submodule "apps/oriz-money"]
-	path = apps/oriz-money
-	url = https://github.com/chirag127/oriz-money.git
-[submodule "apps/oriz-markets"]
-	path = apps/oriz-markets
-	url = https://github.com/chirag127/oriz-markets.git
-[submodule "apps/oriz-cards"]
-	path = apps/oriz-cards
-	url = https://github.com/chirag127/oriz-cards.git
-[submodule "apps/oriz-learning"]
-	path = apps/oriz-learning
-	url = https://github.com/chirag127/oriz-learning.git
-[submodule "apps/oriz-design"]
-	path = apps/oriz-design
-	url = https://github.com/chirag127/oriz-design.git
-[submodule "apps/oriz-play"]
-	path = apps/oriz-play
-	url = https://github.com/chirag127/oriz-play.git
-[submodule "apps/desktop/oriz-screen-watch"]
-	path = apps/desktop/oriz-screen-watch
-	url = https://github.com/chirag127/oriz-screen-watch.git
+[submodule "chat"]
+	path = chat
+	url = https://github.com/chirag127/oriz-apps-chat.git
+[submodule "desktop/oriz-screen-watch"]
+	path = desktop/oriz-screen-watch
+	url = https://github.com/chirag127/oriz-apps-desktop-oriz-screen-watch.git
+[submodule "oriz-cards"]
+	path = oriz-cards
+	url = https://github.com/chirag127/oriz-apps-oriz-cards.git
+[submodule "oriz-design"]
+	path = oriz-design
+	url = https://github.com/chirag127/oriz-apps-oriz-design.git
+[submodule "oriz-dev-tools"]
+	path = oriz-dev-tools
+	url = https://github.com/chirag127/oriz-apps-oriz-dev-tools.git
+[submodule "oriz-documents"]
+	path = oriz-documents
+	url = https://github.com/chirag127/oriz-apps-oriz-documents.git
+[submodule "oriz-images"]
+	path = oriz-images
+	url = https://github.com/chirag127/oriz-apps-oriz-images.git
+[submodule "oriz-text"]
+	path = oriz-text
+	url = https://github.com/chirag127/oriz-apps-oriz-text.git
