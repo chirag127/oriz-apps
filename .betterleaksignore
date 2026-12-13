@@ -1,0 +1,2 @@
+# false positive: Firebase error message text, not a secret
+b946d330f05f9b9d359f08f36966835ecafcae46:app/src/lib/auth.ts:generic-password:87

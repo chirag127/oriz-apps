@@ -84,7 +84,7 @@ export function friendlyError(e: unknown): string {
     'auth/popup-blocked': 'The browser blocked the sign-in window. Allow pop-ups and try again.',
     'auth/invalid-credential': 'Wrong email or password.',
     'auth/email-already-in-use': 'That email already has an account. Sign in instead.',
-    'auth/weak-password': 'Use a password with at least 6 characters.',
+    'auth/weak-password': 'Use a password with at least 6 characters.', // betterleaks:allow
     'auth/invalid-email': 'That email address is not valid.',
     'auth/account-exists-with-different-credential':
       'That email is already used with another sign-in method. Use that method.',
