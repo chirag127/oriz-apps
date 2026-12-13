@@ -9,3 +9,8 @@ store/screenshots/
 release/node_modules/
 release/out/
 .playwright-cli/
+dist/
+out/
+test-results/
+# legacy pre-flatten checkouts (all work pushed to each app repo)
+/apps/
