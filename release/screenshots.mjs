@@ -1,5 +1,5 @@
 // Takes store screenshots of the built app with Playwright on localhost. Nothing is deployed.
-// Usage: node release/screenshots.mjs --dist app/dist --out store/screenshots [--base /app]
+// Usage: node release/screenshots.mjs --dist site/dist --out store/screenshots [--base /app]
 // Env: BROWSER_CHANNEL (for example msedge). Without it Playwright uses its own Chromium.
 // Sizes follow the store rules: Microsoft Store wants 1366x768 or larger, Play wants 1080x1920 phone.
 
@@ -63,7 +63,7 @@ export async function takeScreenshots({ dist, out, base = '/app' }) {
 if (isMain(import.meta.url)) {
   const { values } = parseArgs({
     options: {
-      dist: { type: 'string', default: 'app/dist' },
+      dist: { type: 'string', default: 'site/dist' },
       out: { type: 'string', default: 'store/screenshots' },
       base: { type: 'string', default: '/app' },
     },
@@ -71,3 +71,4 @@ if (isMain(import.meta.url)) {
   const files = await takeScreenshots(values);
   for (const f of files) console.log(f);
 }
+

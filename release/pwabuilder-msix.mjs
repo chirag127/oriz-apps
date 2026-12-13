@@ -1,5 +1,5 @@
 // Asks the PWABuilder Windows packaging service for a Store-ready MSIX bundle (a zip).
-// Usage: node release/pwabuilder-msix.mjs --version 2026.12.12 --manifest app/dist/manifest.webmanifest --out store/generated/msix.zip
+// Usage: node release/pwabuilder-msix.mjs --version 2026.12.12 --manifest site/dist/manifest.webmanifest --out store/generated/msix.zip
 // Env: MSIX_PACKAGE_ID, MSIX_PUBLISHER_DISPLAY_NAME, MSIX_PUBLISHER_COMMON_NAME (from Partner Center),
 //      PWABUILDER_MSIX_ENDPOINT (optional). The site must be live, because the service fetches the manifest URL.
 
@@ -14,7 +14,7 @@ if (isMain(import.meta.url)) {
   const { values } = parseArgs({
     options: {
       version: { type: 'string' },
-      manifest: { type: 'string', default: 'app/dist/manifest.webmanifest' },
+      manifest: { type: 'string', default: 'site/dist/manifest.webmanifest' },
       seed: { type: 'string', default: 'store/listing.yaml' },
       out: { type: 'string', default: 'store/generated/msix.zip' },
     },
@@ -33,3 +33,4 @@ if (isMain(import.meta.url)) {
   fs.writeFileSync(values.out, Buffer.from(await res.arrayBuffer()));
   console.log(`Wrote ${values.out}`);
 }
+

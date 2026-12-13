@@ -12,8 +12,8 @@
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",
-    "@chirag127/oriz-design": "file:../../oriz-kit/packages/oriz-design",
-    "@chirag127/oriz-shell": "file:../../oriz-kit/packages/oriz-shell",
+    "@chirag127/oriz-design": "file:../../kit/packages/oriz-design",
+    "@chirag127/oriz-shell": "file:../../kit/packages/oriz-shell",
     "@tailwindcss/vite": "4.3.5",
     "@vite-pwa/astro": "2.0.5",
     "astro": "7.4.14",

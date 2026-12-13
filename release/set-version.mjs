@@ -1,5 +1,5 @@
 // Writes the release version into the Tauri config and Cargo.toml.
-// Usage: node release/set-version.mjs --version 2026.12.12 [--root app/src-tauri]
+// Usage: node release/set-version.mjs --version 2026.12.12 [--root site/src-tauri]
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,9 +25,10 @@ export function setVersion({ root, version }) {
 
 if (isMain(import.meta.url)) {
   const { values } = parseArgs({
-    options: { version: { type: 'string' }, root: { type: 'string', default: 'app/src-tauri' } },
+    options: { version: { type: 'string' }, root: { type: 'string', default: 'site/src-tauri' } },
   });
   if (!values.version) throw new Error('--version is required');
   setVersion({ root: values.root, version: values.version });
   console.log(`Version set to ${values.version} in ${values.root}`);
 }
+
