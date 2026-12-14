@@ -1,0 +1,48 @@
+# Old /apps/<name>/ apps and their new homes. Rules run top to bottom; the first match wins.
+# Source: oriz-plan/prd/tools-rebuild-plan.md sections 3.1 and 3.3. Splat rules keep the count low.
+
+# documents
+/apps/documents/pdf/:tool/  /tools/files/:tool-pdf/    301
+/apps/documents/pdf/:tool   /tools/files/:tool-pdf/    301
+/apps/documents/invoice/*   /tools/files/invoice/      301
+/apps/documents/resume/*    /tools/files/resume/       301
+/apps/documents             /tools/files/              301
+/apps/documents/*           /tools/files/              301
+
+# images
+/apps/images/qr/*           /tools/images/qr/          301
+/apps/images/alt-text/*     /tools/ai/alt-text/        301
+/apps/images/ai-generate/*  /tools/ai/image-generate/  301
+/apps/images                /tools/images/             301
+/apps/images/*              /tools/images/:splat       301
+
+# text
+/apps/text/text-to-speech/* /tools/audio/text-to-speech/ 301
+/apps/text/ai-rewrite/*     /tools/ai/rewrite/         301
+/apps/text                  /tools/text/               301
+/apps/text/*                /tools/text/:splat         301
+
+# dev tools
+/apps/dev-tools/hash/*      /tools/security/hash/      301
+/apps/dev-tools/convert/*   /tools/convert/data/       301
+/apps/dev-tools            /tools/dev/                301
+/apps/dev-tools/*           /tools/dev/:splat          301
+
+# design
+/apps/design/favicon/*      /tools/images/favicon/     301
+/apps/design                /tools/design/             301
+/apps/design/*              /tools/design/:splat       301
+
+# markets, cards, learning
+/apps/markets               /money/markets/            301
+/apps/markets/*             /money/markets/:splat      301
+/apps/cards                 /money/cards/              301
+/apps/cards/*               /money/cards/:splat        301
+/apps/learning              /learn/                    301
+/apps/learning/*            /learn/:splat              301
+
+# old wrapper apps that only duplicated a category
+/apps/money                 /money/                    301
+/apps/money/*               /money/:splat              301
+/apps/play                  /play/                     301
+/apps/play/*                /play/:splat               301

@@ -1,0 +1,53 @@
+---
+import '../styles/globals.css';
+import BaseLayout from '@chirag127/oriz-shell/BaseLayout.astro';
+import Footer from '@chirag127/oriz-shell/Footer.astro';
+import Header from '@chirag127/oriz-shell/Header.astro';
+import type { NavItem } from '@chirag127/oriz-shell';
+
+export interface Props {
+  title: string;
+  description: string;
+  jsonLd?: Record<string, unknown>[];
+  breadcrumbs?: readonly NavItem[];
+  noindex?: boolean;
+}
+const { title, description, jsonLd = [], breadcrumbs = [], noindex = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+const nav: readonly NavItem[] = [
+  { label: 'Apps', href: base },
+  { label: 'Tools', href: '/tools/' },
+  { label: 'Money', href: '/money/' },
+  { label: 'Learn', href: '/learn/' },
+];
+const more: readonly NavItem[] = [
+  { label: 'About', href: '/about/' },
+  { label: 'Contact', href: '/contact/' },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  siteName="Oriz Apps"
+  siteUrl="https://oriz.in"
+  jsonLd={jsonLd}
+  breadcrumbs={breadcrumbs}
+  noindex={noindex}
+>
+  <Fragment slot="head">
+    <link rel="icon" href={`${base}icon.svg`} type="image/svg+xml" />
+  </Fragment>
+  <Header slot="header" name="Oriz Apps" homeHref="/" badge="O" section="Apps" nav={nav} navLabel="Primary" allLabel="Home" />
+  <slot />
+  <Footer
+    slot="footer"
+    name="Oriz Apps"
+    blurb="Guides to the Oriz apps. Free and open source."
+    sectionTitle="Apps"
+    links={nav}
+    more={more}
+    credit="MIT open source."
+  />
+</BaseLayout>
