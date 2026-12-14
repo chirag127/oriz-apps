@@ -22,3 +22,6 @@
 [submodule "oriz-text"]
 	path = subs/oriz-apps-oriz-text
 	url = https://github.com/chirag127/oriz-apps-oriz-text.git
+[submodule "subs/oriz-apps-native"]
+	path = subs/oriz-apps-native
+	url = https://github.com/chirag127/oriz-apps-native.git
