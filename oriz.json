@@ -1,0 +1,56 @@
+{
+  "$schema": "https://oriz.in/oriz.schema.json",
+  "name": "Apps",
+  "path": "/apps/",
+  "category": "apps",
+  "description": "Umbrella repository for the Oriz tool apps.",
+  "status": "live",
+  "icon": "folder",
+  "items": [
+    {
+      "name": "chat",
+      "path": "/apps/chat/",
+      "status": "live"
+    },
+    {
+      "name": "desktop oriz screen watch",
+      "path": "/apps/desktop-oriz-screen-watch/",
+      "status": "live"
+    },
+    {
+      "name": "native",
+      "path": "/apps/native/",
+      "status": "planned"
+    },
+    {
+      "name": "oriz cards",
+      "path": "/apps/oriz-cards/",
+      "status": "live"
+    },
+    {
+      "name": "oriz design",
+      "path": "/apps/oriz-design/",
+      "status": "live"
+    },
+    {
+      "name": "oriz dev tools",
+      "path": "/apps/oriz-dev-tools/",
+      "status": "live"
+    },
+    {
+      "name": "oriz documents",
+      "path": "/apps/oriz-documents/",
+      "status": "live"
+    },
+    {
+      "name": "oriz images",
+      "path": "/apps/oriz-images/",
+      "status": "live"
+    },
+    {
+      "name": "oriz text",
+      "path": "/apps/oriz-text/",
+      "status": "live"
+    }
+  ]
+}
