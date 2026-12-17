@@ -2,7 +2,7 @@
 okf_version: "0.3"
 title: Oriz apps umbrella knowledge
 description: Layout and rules for the oriz-apps umbrella repository that holds every Oriz tool app as a submodule.
-license: "MIT"
+license: "AGPL-3.0-or-later"
 ---
 
 # Oriz apps umbrella knowledge
