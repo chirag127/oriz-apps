@@ -32,7 +32,7 @@
     "shortDescription": "Free tools that run on your device.",
     "longDescription": "Oriz is a free dashboard of tools that run on your device. Your files never leave it.",
     "copyright": "Copyright (c) 2026 Chirag Singhal",
-    "license": "MIT",
+    "license": "AGPL-3.0-or-later",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

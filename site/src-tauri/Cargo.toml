@@ -3,7 +3,7 @@ name = "oriz-app"
 version = "0.0.0"
 description = "Oriz desktop app"
 authors = ["Chirag Singhal"]
-license = "MIT"
+license = "AGPL-3.0-or-later"
 edition = "2021"
 rust-version = "1.77"
 
