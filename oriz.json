@@ -51,6 +51,11 @@
       "name": "oriz text",
       "path": "/apps/oriz-text/",
       "status": "live"
+    },
+    {
+      "name": "screen watch",
+      "path": "/apps/screen-watch/",
+      "status": "live"
     }
   ]
 }

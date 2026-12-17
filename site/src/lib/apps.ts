@@ -75,19 +75,15 @@ export const APPS: readonly AppEntry[] = [
     name: 'Screen watch',
     summary:
       'A value-stock tracker. It reads screener.in ratios, ranks a watchlist cheapest first and can ping you on Telegram.',
-    link: {
-      label: 'Open Screen watch on GitHub',
-      href: 'https://github.com/chirag127/oriz-apps-desktop-oriz-screen-watch',
-    },
-    linkNote: 'Opens GitHub in a new tab. Run it on your own computer.',
-    operatingSystem: 'Windows, macOS, Linux (Python 3.12) and any web browser for the dashboard',
+    link: { label: 'Open Screen watch', href: '/apps/screen-watch/' },
+    linkNote: 'Opens the ranked dashboard in your browser. Nothing to install.',
+    operatingSystem: 'Any (web browser). The optional scraper runs on Python 3.12.',
     applicationCategory: 'FinanceApplication',
     steps: [
-      'Install it from the repository: pip install -e ".[dev]".',
-      'Edit data/watchlist.json to list the NSE tickers you want to follow.',
-      'Run python -m screen_watch -v to fetch the ratios and write the ranked list.',
-      'Optional: set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to get an alert when a stock newly enters the top ranks.',
-      'Open the dashboard table and sort by value score, P/E, P/B or dividend yield.',
+      'Open the dashboard and read the ranked table. It is updated on trading days.',
+      'Sort by value score, P/E, P/B or dividend yield, or filter by ticker or company name.',
+      'Switch between the 4-factor Value 50 ranking and the 3-factor Enhanced ranking.',
+      'Want your own watchlist? Run the scraper from github.com/chirag127/oriz-screen-watch. Optional Telegram alerts need TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.',
     ],
     features: [
       'Real screener.in ratios: market cap, price, P/E, book value, dividend yield, ROCE and ROE.',

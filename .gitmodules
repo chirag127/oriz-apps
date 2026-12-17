@@ -25,3 +25,6 @@
 [submodule "subs/oriz-apps-native"]
 	path = subs/oriz-apps-native
 	url = https://github.com/chirag127/oriz-apps-native.git
+[submodule "subs/oriz-apps-screen-watch"]
+	path = subs/oriz-apps-screen-watch
+	url = https://github.com/chirag127/oriz-apps-screen-watch.git

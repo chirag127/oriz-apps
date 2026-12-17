@@ -38,8 +38,13 @@ test('FAQPage JSON-LD matches the visible questions', () => {
 
 test('canonical, hub links and worker layout', () => {
   assert.ok(html.includes('rel="canonical" href="https://oriz.in/apps/"'));
-  for (const h of ['/tools/', '/money/markets/', '/money/cards/', '/learn/', '/apps/chat/'])
+  for (const h of ['/tools/', '/money/markets/', '/money/cards/', '/learn/', '/apps/chat/', '/apps/screen-watch/'])
     assert.ok(html.includes(`href="${h}"`), h);
   assert.ok(fs.existsSync(new URL('../dist-worker/apps/index.html', import.meta.url)));
   assert.ok(fs.existsSync(new URL('../dist-worker/_redirects', import.meta.url)));
+});
+
+test('screen watch child site is copied into the worker layout', () => {
+  assert.ok(fs.existsSync(new URL('../dist-worker/apps/screen-watch/index.html', import.meta.url)));
+  assert.ok(fs.existsSync(new URL('../dist-worker/apps/screen-watch/data/stocks.json', import.meta.url)));
 });
