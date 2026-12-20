@@ -5,6 +5,10 @@ export interface Link {
   readonly href: string;
 }
 
+export interface RelatedLink extends Link {
+  readonly description: string;
+}
+
 export interface Faq {
   readonly q: string;
   readonly a: string;
@@ -20,7 +24,7 @@ export interface AppEntry {
   readonly applicationCategory: string;
   readonly steps: readonly string[];
   readonly features: readonly string[];
-  readonly related: readonly Link[];
+  readonly related: readonly RelatedLink[];
   readonly faqs: readonly Faq[];
   readonly note?: string;
 }
@@ -52,10 +56,10 @@ export const APPS: readonly AppEntry[] = [
       'Optional backup of chats to your own Google Drive.',
     ],
     related: [
-      { label: 'AI tools', href: '/tools/ai/' },
-      { label: 'Text tools', href: '/tools/text/' },
-      { label: 'AI guides', href: '/blog/ai/' },
-      { label: 'Learn', href: '/learn/' },
+      { label: 'AI tools', href: '/tools/ai/', description: 'Free AI helpers that run in your browser.' },
+      { label: 'Text tools', href: '/tools/text/', description: 'Count, clean up and convert text.' },
+      { label: 'AI guides', href: '/blog/ai/', description: 'Plain guides to AI tools and models.' },
+      { label: 'Learn', href: '/learn/', description: 'Study aids and courses.' },
     ],
     faqs: [
       { q: 'Is Oriz Chat free?', a: 'Yes. It is free and open source. There is no paid plan.' },
@@ -95,10 +99,14 @@ export const APPS: readonly AppEntry[] = [
       'One failed fetch is skipped and logged. The run keeps going.',
     ],
     related: [
-      { label: 'Markets', href: '/money/markets/' },
-      { label: 'Money tools', href: '/money/' },
-      { label: 'Investing guides', href: '/blog/invest/' },
-      { label: 'Learn', href: '/learn/' },
+      { label: 'Markets', href: '/money/markets/', description: 'Stock and market tools.' },
+      { label: 'Money tools', href: '/money/', description: 'Calculators for saving, tax and loans.' },
+      {
+        label: 'Investing guides',
+        href: '/blog/invest/',
+        description: 'Plain guides to investing in India.',
+      },
+      { label: 'Learn', href: '/learn/', description: 'Study aids and courses.' },
     ],
     faqs: [
       {

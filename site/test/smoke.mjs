@@ -19,7 +19,7 @@ for (const w of [390, 1280]) {
     'axe:',
     ax.violations.map((v) => v.id).join(',') || 'none',
   );
-  if (ax.violations.length || sections !== 3) fail = 1;
+  if (ax.violations.length || sections !== 4) fail = 1;
   await p.screenshot({ path: `${process.env.TEMP}/apps-hub-${w}.png`, fullPage: true });
 }
 await b.close();

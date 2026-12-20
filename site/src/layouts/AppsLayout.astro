@@ -1,9 +1,8 @@
 ---
 import '../styles/globals.css';
-import BaseLayout from '@chirag127/oriz-shell/BaseLayout.astro';
-import Footer from '@chirag127/oriz-shell/Footer.astro';
-import Header from '@chirag127/oriz-shell/Header.astro';
 import type { NavItem } from '@chirag127/oriz-shell';
+import PageFrame from '@chirag127/oriz-shell/PageFrame.astro';
+import { APPS, MOVED } from '../lib/apps';
 
 export interface Props {
   title: string;
@@ -11,23 +10,28 @@ export interface Props {
   jsonLd?: Record<string, unknown>[];
   breadcrumbs?: readonly NavItem[];
   noindex?: boolean;
+  /** Right-column "On this page" list. */
+  toc?: readonly { id: string; label: string; depth?: number }[];
 }
-const { title, description, jsonLd = [], breadcrumbs = [], noindex = false } = Astro.props;
+const { title, description, jsonLd = [], breadcrumbs = [], noindex = false, toc = [] } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
-const nav: readonly NavItem[] = [
-  { label: 'Apps', href: base },
+// Header: section home, then the two apps. Other Oriz sections go under "More tools".
+const apps: NavItem[] = APPS.map((a) => ({ label: a.name, href: a.link.href }));
+const nav: NavItem[] = [{ label: 'Apps', href: base }, ...apps];
+const tools: NavItem[] = [
   { label: 'Tools', href: '/tools/' },
   { label: 'Money', href: '/money/' },
   { label: 'Learn', href: '/learn/' },
 ];
-const more: readonly NavItem[] = [
+const moved: NavItem[] = MOVED.map((m) => ({ label: m.name, href: m.href }));
+const more: NavItem[] = [
   { label: 'About', href: '/about/' },
   { label: 'Contact', href: '/contact/' },
 ];
 ---
 
-<BaseLayout
+<PageFrame
   title={title}
   description={description}
   siteName="Oriz Apps"
@@ -35,19 +39,24 @@ const more: readonly NavItem[] = [
   jsonLd={jsonLd}
   breadcrumbs={breadcrumbs}
   noindex={noindex}
+  toc={toc}
+  header={{ name: 'Oriz Apps', homeHref: base, section: 'Apps', nav, tools, navLabel: 'Sections', allLabel: 'Home' }}
+  sidebar={{
+    groups: [
+      { label: 'Apps', items: nav },
+      { label: 'Moved apps', items: moved },
+    ],
+  }}
+  footer={{
+    name: 'Oriz Apps',
+    blurb: 'Guides to the Oriz apps. Free and open source.',
+    sectionTitle: 'Apps',
+    links: nav,
+    toolsTitle: 'Sections',
+    tools,
+    more,
+  }}
 >
-  <Fragment slot="head">
-    <link rel="icon" href={`${base}icon.svg`} type="image/svg+xml" />
-  </Fragment>
-  <Header slot="header" name="Oriz Apps" homeHref="/" badge="O" section="Apps" nav={nav} navLabel="Primary" allLabel="Home" />
+  <link slot="head" rel="icon" href={`${base}icon.svg`} type="image/svg+xml" />
   <slot />
-  <Footer
-    slot="footer"
-    name="Oriz Apps"
-    blurb="Guides to the Oriz apps. Free and open source."
-    sectionTitle="Apps"
-    links={nav}
-    more={more}
-    credit="AGPL-3.0-or-later open source."
-  />
-</BaseLayout>
+</PageFrame>
