@@ -9,13 +9,25 @@ license: "AGPL-3.0-or-later"
 
 ## Layout
 
-- Apps live at `apps/oriz-<name>/`, one Git submodule per app. The folder name is the repository name.
-- Each app keeps its own `okf/index.md` with its rules and commands.
-- This repo is the `apps/` submodule of the top umbrella `chirag127/oriz-root` (home site, `guides/` = oriz-guides, `kit/` = oriz-kit).
-- Kit tarballs come from `chirag127/oriz-kit` `.tarballs/` (the `kit/` submodule of oriz-root, so `../kit/.tarballs/` from this repo).
-- Apps: oriz-cards, oriz-design, oriz-dev-tools, oriz-documents, oriz-images, oriz-learning, oriz-markets, oriz-money, oriz-play, oriz-text.
+- This checkout is `subs/oriz-apps` in [oriz-site](../../../okf/index.md).
+- `site/` is the Astro apps hub; `.gitmodules` records ten child repositories under `subs/`.
+- Each child owns its implementation, commands, and `okf/` bundle. Family routing and shared-package policy belong to oriz-site.
+- Current site commands, run in `site/`: `pnpm install`, `pnpm build`, `pnpm test`, `pnpm lint`, and `pnpm preview` (port 4341). The build runs Astro and `scripts/postbuild.mjs`.
+
+## Child bundles
+
+- [Chat](../subs/oriz-apps-chat/okf/index.md)
+- [Legacy desktop screen watch](../subs/oriz-apps-desktop-oriz-screen-watch/okf/index.md)
+- [Cards](../subs/oriz-apps-oriz-cards/okf/index.md)
+- [Design](../subs/oriz-apps-oriz-design/okf/index.md)
+- [Developer tools](../subs/oriz-apps-oriz-dev-tools/okf/index.md)
+- [Documents](../subs/oriz-apps-oriz-documents/okf/index.md)
+- [Images](../subs/oriz-apps-oriz-images/okf/index.md)
+- [Text](../subs/oriz-apps-oriz-text/okf/index.md)
+- [Native wrappers](../subs/oriz-apps-native/okf/index.md)
+- [Screen watch](../subs/oriz-apps-screen-watch/okf/index.md)
 
 ## Rules
 
 - Bump an app pointer here only after the app commit is pushed.
-- No new Cloudflare Workers, routes, cron jobs or billable services.
+- Free services only; follow the umbrella's current portability and Worker-budget decisions rather than the retired blanket ban on server code.
