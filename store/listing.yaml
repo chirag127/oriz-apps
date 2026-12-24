@@ -7,7 +7,7 @@ publisher: Chirag Singhal
 publisher_url: https://oriz.in
 homepage: https://oriz.in/app/
 repo: chirag127/oriz-apps
-license: AGPL-3.0-or-later
+license: MIT
 category: Productivity
 keywords: [tools, pdf, images, calculators, offline, privacy]
 # short: at most 35 characters (Flathub summary). summary: at most 78 characters (Snap, winget).

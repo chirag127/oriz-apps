@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Release tooling for the Oriz app: date versions, channel plan, store listing text, screenshots and store manifests.",
-  "license": "AGPL-3.0-or-later",
+  "license": "MIT",
   "engines": {
     "node": ">=24"
   },

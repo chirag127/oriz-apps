@@ -74,13 +74,12 @@ test('kit shell: ghost header, sidebar, link cards, right-column TOC', () => {
   );
 });
 
-test('kit footer: AGPL-3.0-or-later, Cookies link, no MIT', () => {
+test('kit footer: MIT, Cookies link', () => {
   for (const page of ['index.html', '404.html']) {
     const h = fs.readFileSync(new URL(`../dist/${page}`, import.meta.url), 'utf8');
     const footer = h.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? '';
-    assert.ok(footer.includes('AGPL-3.0-or-later'), page);
+    assert.ok(footer.includes('MIT'), page);
     assert.ok(footer.includes('href="/legal/cookies/">Cookies<'), page);
-    assert.ok(!/\bMIT\b/.test(h), `${page}: no MIT wording`);
     assert.ok(!h.includes('Cookie policy'), page);
   }
 });

@@ -70,8 +70,8 @@ const page = {
   toc={toc}
 >
   <header>
-    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Oriz Apps</h1>
-    <p class="mt-3 text-lg text-muted-foreground">
+    <h1 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Oriz Apps</h1>
+    <p class="oriz-reading mt-3 max-w-prose text-muted-foreground">
       Two free apps live here: a private AI chat and a value-stock tracker. Each one has a short guide below.
     </p>
   </header>
@@ -82,31 +82,31 @@ const page = {
   {APPS.map((a) => (
     <section id={a.id} aria-labelledby={`${a.id}-h`} class="mt-12 scroll-mt-6">
       <div class="flex flex-wrap items-center gap-3">
-        <h2 id={`${a.id}-h`} class="text-2xl font-semibold">{a.name}</h2>
+        <h2 id={`${a.id}-h`} class="min-w-0 text-2xl font-semibold text-balance [overflow-wrap:anywhere]">{a.name}</h2>
         <Badge variant="secondary">Free</Badge>
       </div>
-      <p class="mt-2 text-muted-foreground">{a.summary}</p>
+      <p class="oriz-reading mt-2 max-w-prose text-muted-foreground">{a.summary}</p>
       <p class="mt-4">
         <a
-          class={buttonVariants({ size: 'lg' })}
+          class={`${buttonVariants({ size: 'lg' })} h-auto min-h-10 max-w-full whitespace-normal py-2 text-center [overflow-wrap:anywhere]`}
           href={a.link.href}
           {...(a.link.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
         >{a.link.label}</a>
       </p>
-      <p class="mt-2 text-sm text-muted-foreground">{a.linkNote}</p>
-      {a.note && <p class="mt-2 text-sm font-medium">{a.note}</p>}
+      <p class="mt-2 max-w-prose text-sm text-muted-foreground [overflow-wrap:anywhere]">{a.linkNote}</p>
+      {a.note && <p class="mt-2 max-w-prose text-sm font-medium [overflow-wrap:anywhere]">{a.note}</p>}
 
-      <h3 class="mt-8 text-lg font-semibold">How to use it</h3>
-      <ol class="mt-2 list-decimal space-y-1 pl-6">
+      <h3 class="mt-8 text-lg font-semibold text-balance">How to use it</h3>
+      <ol class="oriz-reading mt-2 max-w-prose list-decimal space-y-1 pl-6">
         {a.steps.map((s) => <li>{s}</li>)}
       </ol>
 
-      <h3 class="mt-8 text-lg font-semibold">Key features</h3>
-      <ul class="mt-2 list-disc space-y-1 pl-6">
+      <h3 class="mt-8 text-lg font-semibold text-balance">Key features</h3>
+      <ul class="oriz-reading mt-2 max-w-prose list-disc space-y-1 pl-6">
         {a.features.map((f) => <li>{f}</li>)}
       </ul>
 
-      <h3 class="mt-8 text-lg font-semibold">Related</h3>
+      <h3 class="mt-8 text-lg font-semibold text-balance">Related</h3>
       <div class="mt-3">
         <CardGrid
           items={a.related.map((r) => ({ title: r.label, href: r.href, description: r.description, arrow: true }))}
@@ -115,14 +115,14 @@ const page = {
         />
       </div>
 
-      <h3 class="mt-8 text-lg font-semibold">Questions</h3>
+      <h3 class="mt-8 text-lg font-semibold text-balance">Questions</h3>
       <FaqList client:visible items={a.faqs} />
     </section>
   ))}
 
   <section id="moved" aria-labelledby="moved-h" class="mt-14 scroll-mt-6">
-    <h2 id="moved-h" class="text-2xl font-semibold">Looking for an old app?</h2>
-    <p class="mt-2 text-muted-foreground">
+    <h2 id="moved-h" class="text-2xl font-semibold text-balance">Looking for an old app?</h2>
+    <p class="oriz-reading mt-2 max-w-prose text-muted-foreground">
       Other apps that used to live here moved. Old links forward you to the new home.
     </p>
     <div class="mt-4">
@@ -131,10 +131,10 @@ const page = {
   </section>
 
   <section id="privacy" aria-labelledby="privacy-h" class="mt-14 scroll-mt-6">
-    <h2 id="privacy-h" class="text-2xl font-semibold">Privacy</h2>
-    <p class="mt-2 text-muted-foreground">
+    <h2 id="privacy-h" class="text-2xl font-semibold text-balance">Privacy</h2>
+    <p class="oriz-reading mt-2 max-w-prose text-muted-foreground">
       This hub only shows guides. It does not collect your chats, keys or watchlists. Each app explains what it stores.
-      See the <a class="underline" href="/privacy/">privacy page</a>.
+      See the <a class="rounded-sm underline hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/privacy/">privacy page</a>.
     </p>
   </section>
 </AppsLayout>

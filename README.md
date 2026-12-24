@@ -49,4 +49,4 @@ cron jobs, and no service that can bill.
 
 ## License
 
-AGPL-3.0-or-later
+MIT
