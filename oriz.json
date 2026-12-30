@@ -56,6 +56,19 @@
       "name": "screen watch",
       "path": "/apps/screen-watch/",
       "status": "live"
-    }
+    },
+    { "name": "Convert", "path": "/apps/convert/", "status": "planned" },
+    { "name": "Color studio", "path": "/apps/color/", "status": "planned" },
+    { "name": "Diagram editor", "path": "/apps/diagram/", "status": "planned" },
+    { "name": "QR studio", "path": "/apps/qr/", "status": "planned" },
+    { "name": "Image toolkit", "path": "/apps/images/", "status": "planned" },
+    { "name": "Invoice builder", "path": "/apps/invoice/", "status": "planned" },
+    { "name": "Resume builder", "path": "/apps/resume/", "status": "planned" },
+    { "name": "Hash toolkit", "path": "/apps/hash/", "status": "planned" },
+    { "name": "Markdown studio", "path": "/apps/markdown/", "status": "planned" },
+    { "name": "Developer multitool", "path": "/apps/dev/", "status": "planned" },
+    { "name": "JSON studio", "path": "/apps/json/", "status": "planned" },
+    { "name": "Creative games", "path": "/apps/games/", "status": "planned" },
+    { "name": "Quiz and flashcards", "path": "/apps/flashcards/", "status": "planned" }
   ]
 }

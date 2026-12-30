@@ -4,12 +4,14 @@
 
 Run in `site`; commands come from `site/package.json`.
 
-- Install: `pnpm install`.
+- Install: `pnpm install --frozen-lockfile` with pnpm 12.28.0.
 - dev: `pnpm run dev`.
 - build: `pnpm run build`.
 - lint: `pnpm run lint`.
 - test: `pnpm run test`.
 - preview: `pnpm run preview`.
+
+The hub vendors extracted Oriz packages in `site/vendor/`, with transitive dependencies mapped in `site/pnpm-workspace.yaml`. Do not restore serving-Kit links. The full build also runs `site/scripts/postbuild.mjs`, which builds Screen watch; use the installed Astro CLI directly for a hub-only build, then run `node --test test/build.test.mjs test/redirects.test.mjs` from `site/`. Worker-layout checks require the full packaging output.
 
 ## Ownership
 

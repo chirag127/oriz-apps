@@ -3,7 +3,7 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from '@chirag127/oriz-shell/ui/accordion';
+} from '@chirag127/oriz-ui/accordion';
 
 export interface FaqItem {
   q: string;

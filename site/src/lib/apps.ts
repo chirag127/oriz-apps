@@ -1,4 +1,4 @@
-// Single source of truth for the /apps/ hub: the two apps that stay under Apps, and the old apps that moved.
+// App directory, existing detailed guides, and destinations for moved applications.
 
 export interface Link {
   readonly label: string;
@@ -48,7 +48,7 @@ export const APPS: readonly AppEntry[] = [
     features: [
       'Streaming answers, token by token.',
       'Every reply shows which provider answered.',
-      'Optional bring-your-own key. The key stays in this browser.',
+      'Optional bring-your-own key. It is stored locally, excluded from backups, and sent to your selected API endpoint for authentication.',
       'Chat history is saved on your device in IndexedDB.',
       'Markdown output with code blocks and tables, sanitized before display.',
       'Drop a .txt or .md file into the box to use it as context.',
@@ -66,11 +66,11 @@ export const APPS: readonly AppEntry[] = [
       { q: 'Do I need an account?', a: 'No. You can chat without signing up.' },
       {
         q: 'Where are my chats stored?',
-        a: 'On your device, in your browser. They are not sent to an Oriz server. The only network calls are the AI requests you start.',
+        a: 'Chat history is stored locally in your browser, not on an Oriz server. When you start an AI request, selected conversation content is sent to the chosen AI provider. If you enable Google Drive backup, chats are also uploaded to your own Google Drive.',
       },
       {
         q: 'Can I use my own API key?',
-        a: 'Yes. Add an OpenAI-compatible base URL, model and key in the provider picker. The key stays in this browser and is never backed up.',
+        a: 'Yes. Add an OpenAI-compatible base URL, model and key in the provider picker. The key is stored locally in this browser and is never backed up, but it is sent to your selected API endpoint for authentication.',
       },
     ],
   },
@@ -129,6 +129,25 @@ export const APPS: readonly AppEntry[] = [
     note: 'For general information only. Not investment advice.',
   },
 ];
+
+/** Independent implementations; these do not replace the modern /tools/ applications. */
+export const INDEPENDENT_APPS: readonly Pick<AppEntry, 'id' | 'name' | 'summary' | 'link'>[] = [
+  ['convert', 'Convert', 'Convert CSV, JSON, YAML and XML; work with units, number bases and color formats.'],
+  ['color', 'Color studio', 'Convert colors, build palettes and gradients, check contrast and extract image palettes.'],
+  ['diagram', 'Diagram editor', 'Edit Mermaid diagrams with live preview and SVG or PNG export.'],
+  ['qr', 'QR studio', 'Create styled QR codes, export PNG or SVG, and scan codes using a camera or image.'],
+  ['images', 'Image toolkit', 'Resize, crop, compress and convert images, and remove image metadata.'],
+  ['invoice', 'Invoice builder', 'Prepare invoices with line items, totals and GST tax breakdowns; print or export JSON.'],
+  ['resume', 'Resume builder', 'Edit and preview resumes, import or export JSON, and print to PDF.'],
+  ['hash', 'Hash toolkit', 'Calculate hashes and HMACs, encode Base64 or hex, and generate random bytes, passwords and UUIDs.'],
+  ['markdown', 'Markdown studio', 'Write Markdown with live preview and syntax highlighting; export Markdown, HTML or print to PDF.'],
+  ['dev', 'Developer multitool', 'Work with JSON, Base64, JWT decoding, URLs, UUIDs, timestamps, cron, hashes, diffs and regular expressions.'],
+  ['json', 'JSON studio', 'Format and validate JSON, explore trees, run JSONPath queries, convert CSV, compare documents and sort keys.'],
+  ['games', 'Creative games', 'Roll story dice and writing prompts, or play would-you-rather and this-or-that.'],
+  ['flashcards', 'Quiz and flashcards', 'Generate quizzes and flashcards using external AI, then review saved decks with spaced repetition and export results.'],
+].map(([id, name, summary]) => ({ id, name, summary, link: { label: `Open ${name}`, href: `/apps/${id}/` } }));
+
+export const APP_DIRECTORY = [...APPS, ...INDEPENDENT_APPS];
 
 export interface MovedApp {
   readonly name: string;

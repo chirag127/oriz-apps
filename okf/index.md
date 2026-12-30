@@ -12,7 +12,9 @@ license: "MIT"
 - This checkout is `subs/oriz-apps` in [oriz-site](../../../okf/index.md).
 - `site/` is the Astro apps hub; `.gitmodules` records ten child repositories under `subs/`.
 - Each child owns its implementation, commands, and `okf/` bundle. Family routing and shared-package policy belong to oriz-site.
-- Current site commands, run in `site/`: `pnpm install`, `pnpm build`, `pnpm test`, `pnpm lint`, and `pnpm preview` (port 4341). The build runs Astro and `scripts/postbuild.mjs`.
+- Current site commands, run in `site/` with pnpm 12.28.0: `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `pnpm lint`, and `pnpm preview` (port 4341). The build runs Astro and `site/scripts/postbuild.mjs`, including Screen watch packaging.
+- The hub uses extracted Oriz tarballs from `site/vendor/`; `site/pnpm-workspace.yaml` resolves their transitive Oriz dependencies locally. It no longer links serving Kit. Branding is explicit, and analytics remain disabled.
+- The directory includes thirteen independent `/apps/<slug>/` implementations alongside Chat and Screen watch. Their leaf repositories retain ownership; listing them here does not establish deployed availability. The Oriz-site umbrella owns their composite staging and legacy-host redirects.
 
 ## Child bundles
 

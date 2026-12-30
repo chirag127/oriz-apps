@@ -1,25 +1,25 @@
 ---
 import AppsLayout from '../layouts/AppsLayout.astro';
 import FaqList from '../components/FaqList';
-import { Badge } from '@chirag127/oriz-shell/ui/badge';
-import { buttonVariants } from '@chirag127/oriz-shell';
-import CardGrid from '@chirag127/oriz-shell/CardGrid.astro';
+import { Badge } from '@chirag127/oriz-ui/badge';
+import { buttonVariants } from '@chirag127/oriz-ui/button';
+import CardGrid from '@chirag127/oriz-astro/CardGrid.astro';
 import { ChartLineIcon, CreditCardIcon, GraduationCapIcon, MessageSquareIcon, TrendingUpIcon, WrenchIcon } from 'lucide-react';
-import { APPS, MOVED } from '../lib/apps';
+import { APPS, APP_DIRECTORY, MOVED } from '../lib/apps';
 
 const SITE = 'https://oriz.in';
 const abs = (href: string) => (href.startsWith('http') ? href : new URL(href, SITE).href);
-const title = 'Oriz Apps: guides to Oriz Chat and Screen watch';
+const title = 'Oriz Apps: independent browser apps and guides';
 const description =
-  'Guides to the free Oriz apps. Oriz Chat is a private AI chat in your browser. Screen watch ranks value stocks from screener.in. Old app links point to Tools, Money and Learn.';
+  'Explore Oriz browser apps for files, images, writing, design, development and study, alongside Chat and Screen watch guides.';
 
 const appIcons = { chat: MessageSquareIcon, 'screen-watch': TrendingUpIcon } as const;
 const movedIcons = { Tools: WrenchIcon, Markets: ChartLineIcon, Cards: CreditCardIcon, Learning: GraduationCapIcon } as const;
-const appCards = APPS.map((a) => ({
+const appCards = APP_DIRECTORY.map((a) => ({
   title: a.name,
   href: a.link.href,
   description: a.summary,
-  icon: appIcons[a.id as keyof typeof appIcons],
+  icon: appIcons[a.id as keyof typeof appIcons] ?? WrenchIcon,
   badge: 'Free',
   arrow: true,
 }));
@@ -31,6 +31,7 @@ const movedCards = MOVED.map((m) => ({
   arrow: true,
 }));
 const toc = [
+  { id: 'directory', label: 'App directory' },
   ...APPS.map((a) => ({ id: a.id, label: a.name })),
   { id: 'moved', label: 'Old apps' },
   { id: 'privacy', label: 'Privacy' },
@@ -72,12 +73,16 @@ const page = {
   <header>
     <h1 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Oriz Apps</h1>
     <p class="oriz-reading mt-3 max-w-prose text-muted-foreground">
-      Two free apps live here: a private AI chat and a value-stock tracker. Each one has a short guide below.
+      Explore independent browser apps alongside Chat and Screen watch. These applications remain separate from the modern Tools collection.
     </p>
   </header>
-  <div class="mt-6">
+  <nav id="directory" aria-labelledby="directory-h" class="mt-6 scroll-mt-6">
+    <h2 id="directory-h" class="mb-3 text-xl font-semibold text-balance">App directory</h2>
     <CardGrid items={appCards} cols={2} label="Apps" />
-  </div>
+    <p class="oriz-reading mt-4 max-w-prose text-muted-foreground">
+      Some apps offer AI features that send selected input to external services. Check each app’s explanation before using them.
+    </p>
+  </nav>
 
   {APPS.map((a) => (
     <section id={a.id} aria-labelledby={`${a.id}-h`} class="mt-12 scroll-mt-6">
@@ -88,7 +93,7 @@ const page = {
       <p class="oriz-reading mt-2 max-w-prose text-muted-foreground">{a.summary}</p>
       <p class="mt-4">
         <a
-          class={`${buttonVariants({ size: 'lg' })} h-auto min-h-10 max-w-full whitespace-normal py-2 text-center [overflow-wrap:anywhere]`}
+          class={`${buttonVariants({ size: 'lg' })} h-auto min-h-11 max-w-full whitespace-normal py-2 text-center [overflow-wrap:anywhere]`}
           href={a.link.href}
           {...(a.link.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
         >{a.link.label}</a>
@@ -133,8 +138,8 @@ const page = {
   <section id="privacy" aria-labelledby="privacy-h" class="mt-14 scroll-mt-6">
     <h2 id="privacy-h" class="text-2xl font-semibold text-balance">Privacy</h2>
     <p class="oriz-reading mt-2 max-w-prose text-muted-foreground">
-      This hub only shows guides. It does not collect your chats, keys or watchlists. Each app explains what it stores.
-      See the <a class="rounded-sm underline hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/privacy/">privacy page</a>.
+      This hub lists apps and guides. It does not collect your chats, keys or watchlists. Each app explains what it stores and which optional actions send data to external services.
+      See the <a class="rounded-sm underline hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/legal/privacy/">privacy page</a>.
     </p>
   </section>
 </AppsLayout>

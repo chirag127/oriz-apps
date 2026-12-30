@@ -9,12 +9,15 @@
 /apps/documents             /tools/files/              301
 /apps/documents/*           /tools/files/              301
 
-# images
-/apps/images/qr/*           /tools/images/qr/          301
-/apps/images/alt-text/*     /tools/ai/alt-text/        301
-/apps/images/ai-generate/*  /tools/ai/image-generate/  301
-/apps/images                /tools/images/             301
-/apps/images/*              /tools/images/:splat       301
+# Preserve only the four legacy pages; the independent Images mount owns all other paths.
+/apps/images/qr             /tools/images/qr/          301
+/apps/images/qr/            /tools/images/qr/          301
+/apps/images/alt-text       /tools/ai/alt-text/         301
+/apps/images/alt-text/      /tools/ai/alt-text/         301
+/apps/images/ai-generate    /tools/ai/image-generate/   301
+/apps/images/ai-generate/   /tools/ai/image-generate/   301
+/apps/images/compress       /tools/images/compress/    301
+/apps/images/compress/      /tools/images/compress/    301
 
 # text
 /apps/text/text-to-speech/* /tools/audio/text-to-speech/ 301

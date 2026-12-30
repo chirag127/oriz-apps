@@ -1,8 +1,9 @@
 ---
 import '../styles/globals.css';
-import type { NavItem } from '@chirag127/oriz-shell';
-import PageFrame from '@chirag127/oriz-shell/PageFrame.astro';
-import { APPS, MOVED } from '../lib/apps';
+import type { NavItem } from '@chirag127/oriz-core';
+import PageFrame from '@chirag127/oriz-astro/PageFrame.astro';
+import { orizFooter, orizSite } from '@chirag127/oriz-brand';
+import { APPS, APP_DIRECTORY, MOVED } from '../lib/apps';
 
 export interface Props {
   title: string;
@@ -16,9 +17,10 @@ export interface Props {
 const { title, description, jsonLd = [], breadcrumbs = [], noindex = false, toc = [] } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
-// Header: section home, then the two apps. Other Oriz sections go under "More tools".
+// Keep the header compact; the full directory is available in the sidebar and footer.
 const apps: NavItem[] = APPS.map((a) => ({ label: a.name, href: a.link.href }));
 const nav: NavItem[] = [{ label: 'Apps', href: base }, ...apps];
+const directory: NavItem[] = [{ label: 'Apps', href: base }, ...APP_DIRECTORY.map((a) => ({ label: a.name, href: a.link.href }))];
 const tools: NavItem[] = [
   { label: 'Tools', href: '/tools/' },
   { label: 'Money', href: '/money/' },
@@ -32,10 +34,12 @@ const more: NavItem[] = [
 ---
 
 <PageFrame
+  {...orizSite}
   title={title}
   description={description}
   siteName="Oriz Apps"
   siteUrl="https://oriz.in"
+  analytics={false}
   jsonLd={jsonLd}
   breadcrumbs={breadcrumbs}
   noindex={noindex}
@@ -43,15 +47,18 @@ const more: NavItem[] = [
   header={{ name: 'Oriz Apps', homeHref: base, section: 'Apps', nav, tools, navLabel: 'Sections', allLabel: 'Home' }}
   sidebar={{
     groups: [
-      { label: 'Apps', items: nav },
+      { label: 'Apps', items: directory },
       { label: 'Moved apps', items: moved },
     ],
   }}
   footer={{
+    ...orizFooter,
+    legal: [...orizFooter.legal, { label: 'Software notices', href: `${base}THIRD_PARTY_NOTICES.txt` }],
+    copyright: `© ${new Date().getFullYear()} Oriz by Chirag Singhal. Open source under `,
     name: 'Oriz Apps',
-    blurb: 'Guides to the Oriz apps. Free and open source.',
+    blurb: 'Independent browser apps and guides. Free and open source.',
     sectionTitle: 'Apps',
-    links: nav,
+    links: directory,
     toolsTitle: 'Sections',
     tools,
     more,
